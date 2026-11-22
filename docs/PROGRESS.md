@@ -49,7 +49,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T0.3: logged errors keep only type, message, stack and code, because database errors carry row values in other fields.
 - T0.4: Supabase CLI v3 targets the local database by default and no longer lists `--linked`, so `db:push` and `db:types` use `--remote` (the linked project) instead of the flags in the milestone file.
 - T0.4: the baseline revokes default privileges on tables, sequences and functions from `anon`, `authenticated` and `service_role` (and `EXECUTE` from `PUBLIC`); each later migration must grant explicitly (rule added to `engineering/data-and-security.md`).
-- T0.4: `src/shared/types/database.ts` is a hand-written stopgap (empty schema) until the user runs `db:types`.
+- T0.4: the Supabase project `thinkinner` (Sydney) is the linked dev project, although the CLI labels its target "production"; the baseline is applied there and `database.ts` is generated from it. Not checked: that `.env` points to the same project.
 
 ## Follow-ups / tech debt
 
@@ -77,7 +77,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
-- 2026-11-22: T0.4 done: Supabase CLI and db scripts, baseline migration, typed user and service clients (migration not pushed).
+- 2026-11-22: T0.4 done: Supabase CLI and db scripts, typed user and service clients, baseline migration applied to the dev project, types generated.
 - 2026-11-22: T0.3 done: backend env, logging, errors, middlewares, HTTP helpers, health endpoint and graceful shutdown.
 - 2026-11-22: T0.2 done: design tokens in both apps, Inter in admin, `cn()` helper, placeholder pages use token sizes.
 - 2026-11-20: T0.1 done: git init, editor/node/prettier config, lint/typecheck/format/test scripts in all apps, removed old root folders.
