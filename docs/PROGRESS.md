@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M0, Foundation & tooling (`milestones/M0-foundation.md`)
-**Next task:** T0.2
+**Next task:** T0.3
 
 Status values: `pending` Â· `in progress` Â· `done` Â· `blocked`
 
@@ -23,7 +23,7 @@ Status values: `pending` Â· `in progress` Â· `done` Â· `blocked`
 | Task | Title | Status |
 |---|---|---|
 | T0.1 | Repository, tooling and scripts | done |
-| T0.2 | Design tokens and fonts | pending |
+| T0.2 | Design tokens and fonts | done |
 | T0.3 | Backend core | pending |
 | T0.4 | Supabase setup and database baseline | pending |
 | T0.5 | Frontend core | pending |
@@ -40,10 +40,12 @@ Status values: `pending` Â· `in progress` Â· `done` Â· `blocked`
 - T0.1: frontend `@types/node` bumped from ^20 to ^22 (vitest peer requirement; matches engines node >=22).
 - T0.1: `test` scripts use `vitest run --passWithNoTests` so they succeed until tests exist. Admin `typecheck` is `tsc -b` (its tsconfigs already set noEmit).
 - T0.1: frontend/admin have their own `.prettierrc.json` (same options + tailwind plugin) because the plugin must resolve from the app's node_modules.
+- T0.2: `cn()` registers the custom token names (text sizes, shadows, containers, easings) with tailwind-merge so `text-h1` is not dropped next to a text colour; update both `cn.ts` files when tokens of those kinds are added.
+- T0.2: admin imports `@fontsource-variable/inter/wght.css` (explicit CSS path, so TypeScript resolves it through `vite/client`). Urdu fonts in the frontend are left for the i18n work; their tokens fall back until then.
 
 ## Follow-ups / tech debt
 
-- Set `tailwindStylesheet` in frontend/admin Prettier config once the token stylesheet exists (T0.2), so class sorting knows custom tokens.
+- Set `tailwindStylesheet` in frontend/admin Prettier config (the token stylesheet now exists: `src/styles/globals.css`), so class sorting knows custom tokens.
 
 ## Waiting on the founder
 
@@ -59,5 +61,6 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-22: T0.2 done: design tokens in both apps, Inter in admin, `cn()` helper, placeholder pages use token sizes.
 - 2026-11-20: T0.1 done: git init, editor/node/prettier config, lint/typecheck/format/test scripts in all apps, removed old root folders.
 - 2026-11-20: docs and project instructions set up.
