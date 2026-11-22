@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M0, Foundation & tooling (`milestones/M0-foundation.md`)
-**Next task:** T0.3
+**Next task:** T0.4
 
 Status values: `pending` Â· `in progress` Â· `done` Â· `blocked`
 
@@ -24,7 +24,7 @@ Status values: `pending` Â· `in progress` Â· `done` Â· `blocked`
 |---|---|---|
 | T0.1 | Repository, tooling and scripts | done |
 | T0.2 | Design tokens and fonts | done |
-| T0.3 | Backend core | pending |
+| T0.3 | Backend core | done |
 | T0.4 | Supabase setup and database baseline | pending |
 | T0.5 | Frontend core | pending |
 | T0.6 | Admin core | pending |
@@ -42,10 +42,20 @@ Status values: `pending` Â· `in progress` Â· `done` Â· `blocked`
 - T0.1: frontend/admin have their own `.prettierrc.json` (same options + tailwind plugin) because the plugin must resolve from the app's node_modules.
 - T0.2: `cn()` registers the custom token names (text sizes, shadows, containers, easings) with tailwind-merge so `text-h1` is not dropped next to a text colour; update both `cn.ts` files when tokens of those kinds are added.
 - T0.2: admin imports `@fontsource-variable/inter/wght.css` (explicit CSS path, so TypeScript resolves it through `vite/client`). Urdu fonts in the frontend are left for the i18n work; their tokens fall back until then.
+- T0.3: `API_PUBLIC_URL` and the three Supabase variables are required (no defaults), so the backend does not start without them.
+- T0.3: the request id is set by its own middleware before helmet, so malformed-JSON responses carry one; the rest follows the listed order, with the global rate limit after request logging. Requests that fail JSON parsing, and CORS preflights, get no request log line.
+- T0.3: global rate limit is 300 requests per 15 minutes per IP, in memory (per process).
+- T0.3: oversized or unreadable bodies return 400 `VALIDATION_ERROR` (the conventions have no 413/415 code). Incoming `x-request-id` is accepted only if it matches `[A-Za-z0-9_-]{1,64}`.
+- T0.3: logged errors keep only type, message, stack and code, because database errors carry row values in other fields.
 
 ## Follow-ups / tech debt
 
 - Set `tailwindStylesheet` in frontend/admin Prettier config (the token stylesheet now exists: `src/styles/globals.css`), so class sorting knows custom tokens.
+- Backend: add the user id to request logs once auth exists (T1.x).
+- Backend: set Express `trust proxy` when hosting is chosen; behind a proxy the rate limit otherwise sees one IP.
+- Backend: tests need env values (e.g. a Vitest env setup), because importing `app.ts` validates env.
+- Backend: `.gitkeep` files in `shared/errors`, `shared/middlewares` and `shared/validation` are no longer needed.
+- Backend: integrations should wrap Zod failures on third-party responses; a raw `ZodError` is returned as a 400.
 
 ## Waiting on the founder
 
@@ -61,6 +71,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-22: T0.3 done: backend env, logging, errors, middlewares, HTTP helpers, health endpoint and graceful shutdown.
 - 2026-11-22: T0.2 done: design tokens in both apps, Inter in admin, `cn()` helper, placeholder pages use token sizes.
 - 2026-11-20: T0.1 done: git init, editor/node/prettier config, lint/typecheck/format/test scripts in all apps, removed old root folders.
 - 2026-11-20: docs and project instructions set up.
