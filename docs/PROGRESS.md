@@ -1,10 +1,10 @@
-﻿# Progress
+# Progress
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M0, Foundation & tooling (`milestones/M0-foundation.md`)
-**Next task:** T0.4
+**Next task:** T0.5
 
-Status values: `pending` Â· `in progress` Â· `done` Â· `blocked`
+Status values: `pending` · `in progress` · `done` · `blocked`
 
 ## Milestones
 
@@ -25,7 +25,7 @@ Status values: `pending` Â· `in progress` Â· `done` Â· `blocked`
 | T0.1 | Repository, tooling and scripts | done |
 | T0.2 | Design tokens and fonts | done |
 | T0.3 | Backend core | done |
-| T0.4 | Supabase setup and database baseline | pending |
+| T0.4 | Supabase setup and database baseline | done |
 | T0.5 | Frontend core | pending |
 | T0.6 | Admin core | pending |
 | T0.7 | QA: close M0 | pending |
@@ -47,6 +47,9 @@ Status values: `pending` Â· `in progress` Â· `done` Â· `blocked`
 - T0.3: global rate limit is 300 requests per 15 minutes per IP, in memory (per process).
 - T0.3: oversized or unreadable bodies return 400 `VALIDATION_ERROR` (the conventions have no 413/415 code). Incoming `x-request-id` is accepted only if it matches `[A-Za-z0-9_-]{1,64}`.
 - T0.3: logged errors keep only type, message, stack and code, because database errors carry row values in other fields.
+- T0.4: Supabase CLI v3 targets the local database by default and no longer lists `--linked`, so `db:push` and `db:types` use `--remote` (the linked project) instead of the flags in the milestone file.
+- T0.4: the baseline revokes default privileges on tables, sequences and functions from `anon`, `authenticated` and `service_role` (and `EXECUTE` from `PUBLIC`); each later migration must grant explicitly (rule added to `engineering/data-and-security.md`).
+- T0.4: `src/shared/types/database.ts` is a hand-written stopgap (empty schema) until the user runs `db:types`.
 
 ## Follow-ups / tech debt
 
@@ -54,8 +57,11 @@ Status values: `pending` Â· `in progress` Â· `done` Â· `blocked`
 - Backend: add the user id to request logs once auth exists (T1.x).
 - Backend: set Express `trust proxy` when hosting is chosen; behind a proxy the rate limit otherwise sees one IP.
 - Backend: tests need env values (e.g. a Vitest env setup), because importing `app.ts` validates env.
-- Backend: `.gitkeep` files in `shared/errors`, `shared/middlewares` and `shared/validation` are no longer needed.
+- Backend: `.gitkeep` files in `shared/errors`, `shared/middlewares`, `shared/validation`, `shared/types`, `integrations/supabase` and `supabase/migrations` are no longer needed.
 - Backend: integrations should wrap Zod failures on third-party responses; a raw `ZodError` is returned as a 400.
+- `.claude/settings.json` asks before `npx supabase db push`, but that rule does not match `npm run db:push`; add a matching rule.
+- `db:types` overwrites `database.ts` even when the command fails (shell redirect); restore it with git in that case.
+- `supabase/config.toml` (local stack) has a 6-character password minimum and no email confirmation; review in M1 together with the hosted Auth settings.
 
 ## Waiting on the founder
 
@@ -71,6 +77,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-22: T0.4 done: Supabase CLI and db scripts, baseline migration, typed user and service clients (migration not pushed).
 - 2026-11-22: T0.3 done: backend env, logging, errors, middlewares, HTTP helpers, health endpoint and graceful shutdown.
 - 2026-11-22: T0.2 done: design tokens in both apps, Inter in admin, `cn()` helper, placeholder pages use token sizes.
 - 2026-11-20: T0.1 done: git init, editor/node/prettier config, lint/typecheck/format/test scripts in all apps, removed old root folders.

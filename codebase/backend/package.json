@@ -8,7 +8,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "format": "prettier --write .",
-    "lint": "oxlint src tests"
+    "lint": "oxlint src tests",
+    "db:new": "supabase migration new",
+    "db:push": "supabase db push --remote",
+    "db:types": "supabase gen types typescript --remote --output-format text > src/shared/types/database.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.1",
@@ -28,6 +31,7 @@
     "oxlint": "^1.94.0",
     "pino-pretty": "^13.2.0",
     "prettier": "^3.10.1",
+    "supabase": "^3.2.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.0"

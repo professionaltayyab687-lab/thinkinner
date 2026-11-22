@@ -16,6 +16,7 @@
 
 - Create with `npx supabase migration new <snake_case_name>` from `codebase/backend`. Never edit a migration that has been applied; write a new one.
 - Each migration contains the tables, indexes, triggers, **RLS enable and policies** together.
+- The baseline migration revokes default privileges, so new tables, sequences and functions are closed to the API roles. Each migration **grants explicitly** what its roles need (`anon`, `authenticated`, `service_role`), e.g. `grant select, insert on public.x to authenticated;`, and `grant execute` on functions called by the API or by RLS policies (e.g. `has_role`). Grants open the table; RLS still decides the rows. Trigger functions need no grant.
 - After a schema change, regenerate types with `npm run db:types` (set up in T0.4) and commit `src/shared/types/database.ts`.
 - Seed data lives in `supabase/seeds/*.sql`. It is synthetic only and clearly marked demo; never real people.
 - `db push` and `db reset` require the user's approval (see `.claude/settings.json`).
