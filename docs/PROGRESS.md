@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M0, Foundation & tooling (`milestones/M0-foundation.md`)
-**Next task:** T0.5
+**Next task:** T0.6
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -26,7 +26,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T0.2 | Design tokens and fonts | done |
 | T0.3 | Backend core | done |
 | T0.4 | Supabase setup and database baseline | done |
-| T0.5 | Frontend core | pending |
+| T0.5 | Frontend core | done |
 | T0.6 | Admin core | pending |
 | T0.7 | QA: close M0 | pending |
 
@@ -49,6 +49,11 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T0.3: logged errors keep only type, message, stack and code, because database errors carry row values in other fields.
 - T0.4: Supabase CLI v3 targets the local database by default and no longer lists `--linked`, so `db:push` and `db:types` use `--remote` (the linked project) instead of the flags in the milestone file.
 - T0.4: the baseline revokes default privileges on tables, sequences and functions from `anon`, `authenticated` and `service_role` (and `EXECUTE` from `PUBLIC`); each later migration must grant explicitly (rule added to `engineering/data-and-security.md`).
+- T0.5: shadcn init (radix base, `nova` preset, RTL on) was kept only for `components.json` and the components; its colour variables, Geist font and `cn` npm package were removed. `components.json` points `utils` at `@/lib/utils/cn`. `tw-animate-css` (added by shadcn for Dialog animations) is kept and imported in `globals.css`; the `shadcn/tailwind.css` import was dropped, so components use `data-[state=open]:` variants.
+- T0.5: Button variants are `primary` (default), `secondary`, `ghost`, `destructive`, `link`; sizes `default` (min 44px) and `icon`. `loading` shows a spinner and keeps the width. Alert variants are status-based: `info`, `success`, `warning`, `error`.
+- T0.5: `apiFetch<T>(path, { schema?, token?, ... })` returns `data`; `apiFetchList<T>` returns `{ data, meta }`. Without a `schema` the payload is unchecked. Network failures become `ApiError` `NETWORK_ERROR` (status 0); bad envelopes become `INVALID_RESPONSE`. Tokens: server code passes `token`; the browser registers a provider with `setBrowserTokenProvider` (M1).
+- T0.5: `.env.example` renames `NEXT_PUBLIC_SUPABASE_ANON_KEY` to `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. `env.ts` throws when a value is missing, so `.env.local` must exist before `dev`/`build`.
+- T0.5: only `en` messages exist (namespaces `common`, `landing`), per the task; `ur` and `ur-Latn` files and `translation-status.md` come with the languages work. The landing button links to `/register`, which exists from M1.
 - T0.4: the Supabase project `thinkinner` (Sydney) is the linked dev project, although the CLI labels its target "production"; the baseline is applied there and `database.ts` is generated from it. Not checked: that `.env` points to the same project.
 
 ## Follow-ups / tech debt
@@ -61,6 +66,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - Backend: integrations should wrap Zod failures on third-party responses; a raw `ZodError` is returned as a 400.
 - `.claude/settings.json` asks before `npx supabase db push`, but that rule does not match `npm run db:push`; add a matching rule.
 - `db:types` overwrites `database.ts` even when the command fails (shell redirect); restore it with git in that case.
+- Frontend: Dialog's close label uses `common.close`, so `components/ui/dialog.tsx` depends on next-intl; keep that in mind if ui components get unit tests.
+- Frontend: `tailwind-merge` in `cn.ts` doesn't know `ease-standard`/`ease-exit` conflicts with `ease-*` defaults beyond the registered list; fine for now.
 - `supabase/config.toml` (local stack) has a 6-character password minimum and no email confirmation; review in M1 together with the hosted Auth settings.
 
 ## Waiting on the founder
@@ -77,6 +84,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-24: T0.5 done: frontend env, shadcn components restyled to tokens, API client, Query and next-intl providers, Container/PageHeader, landing page through i18n.
 - 2026-11-22: T0.4 done: Supabase CLI and db scripts, typed user and service clients, baseline migration applied to the dev project, types generated.
 - 2026-11-22: T0.3 done: backend env, logging, errors, middlewares, HTTP helpers, health endpoint and graceful shutdown.
 - 2026-11-22: T0.2 done: design tokens in both apps, Inter in admin, `cn()` helper, placeholder pages use token sizes.
