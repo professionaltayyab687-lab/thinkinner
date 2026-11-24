@@ -67,7 +67,6 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - `.claude/settings.json` asks before `npx supabase db push`, but that rule does not match `npm run db:push`; add a matching rule.
 - `db:types` overwrites `database.ts` even when the command fails (shell redirect); restore it with git in that case.
 - Frontend: Dialog's close label uses `common.close`, so `components/ui/dialog.tsx` depends on next-intl; keep that in mind if ui components get unit tests.
-- Frontend: `tailwind-merge` in `cn.ts` doesn't know `ease-standard`/`ease-exit` conflicts with `ease-*` defaults beyond the registered list; fine for now.
 - `supabase/config.toml` (local stack) has a 6-character password minimum and no email confirmation; review in M1 together with the hosted Auth settings.
 
 ## Waiting on the founder
