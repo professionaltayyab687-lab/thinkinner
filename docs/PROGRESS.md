@@ -1,8 +1,8 @@
 # Progress
 
 **Increment:** 1 (core consumer journey)
-**Current milestone:** M0, Foundation & tooling (`milestones/M0-foundation.md`)
-**Next task:** T0.7
+**Current milestone:** M1, Identity & access (`milestones/M1-identity.md`)
+**Next task:** T1.1
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -10,25 +10,23 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 
 | ID | Name | Status |
 |---|---|---|
-| M0 | Foundation & tooling | in progress |
-| M1 | Identity & access | pending |
+| M0 | Foundation & tooling | done |
+| M1 | Identity & access | in progress |
 | M2 | Onboarding, consent & settings | pending |
 | M3 | App shell, landing, languages & help | pending |
 | M4 | Learn & self-help | pending |
 | M5 | Check-ins & My Journey | pending |
 | M6 | Professionals & booking requests | pending |
 
-## Current milestone tasks (M0)
+## Current milestone tasks (M1)
 
 | Task | Title | Status |
 |---|---|---|
-| T0.1 | Repository, tooling and scripts | done |
-| T0.2 | Design tokens and fonts | done |
-| T0.3 | Backend core | done |
-| T0.4 | Supabase setup and database baseline | done |
-| T0.5 | Frontend core | done |
-| T0.6 | Admin core | done |
-| T0.7 | QA: close M0 | pending |
+| T1.1 | Database: profiles and roles | pending |
+| T1.2 | Backend: authentication and users module | pending |
+| T1.3 | Frontend: authentication flows | pending |
+| T1.4 | Admin: authentication and role guard | pending |
+| T1.5 | QA: close M1 | pending |
 
 ## In-progress notes
 
@@ -57,13 +55,15 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T0.4: the Supabase project `thinkinner` (Sydney) is the linked dev project, although the CLI labels its target "production"; the baseline is applied there and `database.ts` is generated from it. Not checked: that `.env` points to the same project.
 - T0.6: shadcn `init` was not run; `components.json` was written by hand (same settings as the frontend, `rsc: false`, `rtl: false`) so `globals.css` stays untouched. The frontend ui components were copied (Dialog's close label is plain English); `dropdown-menu` and `table` came from `shadcn add` and were restyled to tokens (`data-[state=open]:` variants, `tw-animate-css` imported in `globals.css`). `.env.example` renames `VITE_SUPABASE_ANON_KEY` to `VITE_SUPABASE_PUBLISHABLE_KEY`; `env.ts` throws at startup when a value is missing.
 - T0.6: the sidebar shows from `lg` (1024px); below it a top bar opens the same nav in a Radix Dialog drawer. Nav items live in `components/layout/nav-items.ts`. The route error page shows only a request id or status, never the error message. `RouterProvider` is imported from `react-router` (not `react-router/dom`).
+- T0.7: backend tests get fixed env values from `vitest.config.ts` (`test.env`), so no real `.env` is needed. Frontend uses `vitest.config.mts` (ESM); admin tests run through `vite.config.ts`. `apiFetch` tests sit next to the client (`src/lib/api/api-fetch.test.ts`) in both apps.
+- T0.7: admin `buttonVariants` moved to `components/ui/button-variants.ts` (oxlint only-export-components); admin `vite.config.ts` uses `import.meta.dirname`.
+- T0.7: browser checks: desktop landing, admin dashboard and admin 404 looked right; 360px and the tablet drawer were not checked (the browser window could not be resized; the user will check). The landing hydration warning came from a browser extension attribute (`cz-shortcut-listen`), not app code.
 
 ## Follow-ups / tech debt
 
 - Set `tailwindStylesheet` in frontend/admin Prettier config (the token stylesheet now exists: `src/styles/globals.css`), so class sorting knows custom tokens.
 - Backend: add the user id to request logs once auth exists (T1.x).
 - Backend: set Express `trust proxy` when hosting is chosen; behind a proxy the rate limit otherwise sees one IP.
-- Backend: tests need env values (e.g. a Vitest env setup), because importing `app.ts` validates env.
 - Backend: `.gitkeep` files in `shared/errors`, `shared/middlewares`, `shared/validation`, `shared/types`, `integrations/supabase` and `supabase/migrations` are no longer needed.
 - Backend: integrations should wrap Zod failures on third-party responses; a raw `ZodError` is returned as a 400.
 - `.claude/settings.json` asks before `npx supabase db push`, but that rule does not match `npm run db:push`; add a matching rule.
@@ -72,6 +72,9 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - `supabase/config.toml` (local stack) has a 6-character password minimum and no email confirmation; review in M1 together with the hosted Auth settings.
 - Admin: root `tsconfig.json` has no `paths`, so `shadcn add` writes to a literal `@/` folder; add `compilerOptions.paths` there (or move files after each add). It also adds the `cn` npm package, which must be removed.
 - Admin: `src/lib/utils/cn.ts`, `lib/api` and the ui components duplicate the frontend; keep both copies in sync until a shared package is worth it.
+- Backend: `tsconfig.json` includes only `src`, so `tests/` is not type-checked; add a `tsconfig` for tests (or include them with `noEmit` typecheck).
+- Admin: production bundle is one ~508 kB chunk (Vite warns above 500 kB); split vendor chunks or lazy-load more when features land.
+- Admin: `lib/api/api-fetch.test.ts` duplicates the frontend test; keep in sync with the client.
 
 ## Waiting on the founder
 
@@ -87,6 +90,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-24: M0 closed (T0.7): backend, frontend and admin pass typecheck, lint, tests and build; tests for errorHandler, validate, health and apiFetch added.
 - 2026-11-24: T0.6 done: admin env, shadcn components (plus dropdown-menu, table), API client, Query providers, router with AdminLayout (sidebar/drawer), lazy Dashboard, NotFound and error boundary.
 - 2026-11-24: T0.5 done: frontend env, shadcn components restyled to tokens, API client, Query and next-intl providers, Container/PageHeader, landing page through i18n.
 - 2026-11-22: T0.4 done: Supabase CLI and db scripts, typed user and service clients, baseline migration applied to the dev project, types generated.
