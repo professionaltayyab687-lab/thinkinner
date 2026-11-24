@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M0, Foundation & tooling (`milestones/M0-foundation.md`)
-**Next task:** T0.6
+**Next task:** T0.7
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -27,7 +27,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T0.3 | Backend core | done |
 | T0.4 | Supabase setup and database baseline | done |
 | T0.5 | Frontend core | done |
-| T0.6 | Admin core | pending |
+| T0.6 | Admin core | done |
 | T0.7 | QA: close M0 | pending |
 
 ## In-progress notes
@@ -55,6 +55,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T0.5: `.env.example` renames `NEXT_PUBLIC_SUPABASE_ANON_KEY` to `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. `env.ts` throws when a value is missing, so `.env.local` must exist before `dev`/`build`.
 - T0.5: only `en` messages exist (namespaces `common`, `landing`), per the task; `ur` and `ur-Latn` files and `translation-status.md` come with the languages work. The landing button links to `/register`, which exists from M1.
 - T0.4: the Supabase project `thinkinner` (Sydney) is the linked dev project, although the CLI labels its target "production"; the baseline is applied there and `database.ts` is generated from it. Not checked: that `.env` points to the same project.
+- T0.6: shadcn `init` was not run; `components.json` was written by hand (same settings as the frontend, `rsc: false`, `rtl: false`) so `globals.css` stays untouched. The frontend ui components were copied (Dialog's close label is plain English); `dropdown-menu` and `table` came from `shadcn add` and were restyled to tokens (`data-[state=open]:` variants, `tw-animate-css` imported in `globals.css`). `.env.example` renames `VITE_SUPABASE_ANON_KEY` to `VITE_SUPABASE_PUBLISHABLE_KEY`; `env.ts` throws at startup when a value is missing.
+- T0.6: the sidebar shows from `lg` (1024px); below it a top bar opens the same nav in a Radix Dialog drawer. Nav items live in `components/layout/nav-items.ts`. The route error page shows only a request id or status, never the error message. `RouterProvider` is imported from `react-router` (not `react-router/dom`).
 
 ## Follow-ups / tech debt
 
@@ -68,6 +70,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - `db:types` overwrites `database.ts` even when the command fails (shell redirect); restore it with git in that case.
 - Frontend: Dialog's close label uses `common.close`, so `components/ui/dialog.tsx` depends on next-intl; keep that in mind if ui components get unit tests.
 - `supabase/config.toml` (local stack) has a 6-character password minimum and no email confirmation; review in M1 together with the hosted Auth settings.
+- Admin: root `tsconfig.json` has no `paths`, so `shadcn add` writes to a literal `@/` folder; add `compilerOptions.paths` there (or move files after each add). It also adds the `cn` npm package, which must be removed.
+- Admin: `src/lib/utils/cn.ts`, `lib/api` and the ui components duplicate the frontend; keep both copies in sync until a shared package is worth it.
 
 ## Waiting on the founder
 
@@ -83,6 +87,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-24: T0.6 done: admin env, shadcn components (plus dropdown-menu, table), API client, Query providers, router with AdminLayout (sidebar/drawer), lazy Dashboard, NotFound and error boundary.
 - 2026-11-24: T0.5 done: frontend env, shadcn components restyled to tokens, API client, Query and next-intl providers, Container/PageHeader, landing page through i18n.
 - 2026-11-22: T0.4 done: Supabase CLI and db scripts, typed user and service clients, baseline migration applied to the dev project, types generated.
 - 2026-11-22: T0.3 done: backend env, logging, errors, middlewares, HTTP helpers, health endpoint and graceful shutdown.

@@ -1,7 +1,12 @@
+import { RouterProvider } from 'react-router';
+
+import { AppProviders } from '@/app/providers/app-providers';
+import { router } from '@/app/routes/router';
+
 export default function App() {
   return (
-    <main className="flex min-h-screen items-center justify-center">
-      <h1 className="text-h1 lg:text-h1-desktop font-semibold">ThinkInner Admin</h1>
-    </main>
-  )
+    <AppProviders>
+      <RouterProvider router={router} />
+    </AppProviders>
+  );
 }
