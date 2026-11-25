@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M1, Identity & access (`milestones/M1-identity.md`)
-**Next task:** T1.2
+**Next task:** T1.3
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -23,7 +23,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | Task | Title | Status |
 |---|---|---|
 | T1.1 | Database: profiles and roles | done |
-| T1.2 | Backend: authentication and users module | pending |
+| T1.2 | Backend: authentication and users module | done |
 | T1.3 | Frontend: authentication flows | pending |
 | T1.4 | Admin: authentication and role guard | pending |
 | T1.5 | QA: close M1 | pending |
@@ -61,13 +61,18 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T1.1: `display_name` is 1–80 characters or null; the signup trigger trims `raw_user_meta_data.display_name`, cuts it to 80 and stores null when empty. Locale is not taken from signup metadata.
 - T1.1: users get column-level `update` on `profiles` (display_name, preferred_locale, save_private_entries, onboarding_completed_at, deletion_requested_at); id and timestamps are server-managed. `service_role` gets full table access to both tables; `has_role` is executable by `authenticated` only.
 - T1.1: extra indexes: `user_roles(role)`, `user_roles(granted_by)`, partial index on `profiles.deletion_requested_at`.
+- T1.2: tokens are verified with one shared `verifierClient` (publishable key) so the JWKS is cached; claims must have a UUID `sub` and `role: authenticated`. A Supabase network failure during verification returns 503, any other failure 401. Roles are read with the user-scoped client (RLS), and unknown role values are dropped.
+- T1.2: `optionalAuth` passes requests without an Authorization header, but rejects an invalid token with 401. `getRequestContext(req)` (from `modules/auth`) builds the service context.
+- T1.2: the authenticated router applies `authenticate` to everything after the public routes, so an unknown `/api/v1` path without a token gets 401, not 404.
+- T1.2: `PATCH /users/me` needs at least one field; `displayName` is trimmed, 1–80 characters, `null` clears it. Response of both endpoints: profile fields (camelCase) plus `roles`.
+- T1.2: `grant-role` runs with `tsx`, finds the user by email through the admin API (paginated `listUsers`), and upserts the role with `granted_by` null. DB errors: 23505 → 409, PGRST116/42501 → 404, other → 500 (`shared/errors/db-error.ts`).
 
 ## Follow-ups / tech debt
 
 - Set `tailwindStylesheet` in frontend/admin Prettier config (the token stylesheet now exists: `src/styles/globals.css`), so class sorting knows custom tokens.
-- Backend: add the user id to request logs once auth exists (T1.x).
+- Backend: add the user id to request logs now that `req.auth` exists (pino-http `customProps`).
 - Backend: set Express `trust proxy` when hosting is chosen; behind a proxy the rate limit otherwise sees one IP.
-- Backend: `.gitkeep` files in `shared/errors`, `shared/middlewares`, `shared/validation`, `shared/types`, `integrations/supabase` and `supabase/migrations` are no longer needed.
+- Backend: `.gitkeep` files in `shared/middlewares`, `shared/validation`, `integrations/supabase` and `supabase/migrations` are no longer needed.
 - Backend: integrations should wrap Zod failures on third-party responses; a raw `ZodError` is returned as a 400.
 - `.claude/settings.json` asks before `npx supabase db push`, but that rule does not match `npm run db:push`; add a matching rule.
 - `db:types` overwrites `database.ts` even when the command fails (shell redirect); restore it with git in that case.
@@ -78,6 +83,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - Backend: `tsconfig.json` includes only `src`, so `tests/` is not type-checked; add a `tsconfig` for tests (or include them with `noEmit` typecheck).
 - Admin: production bundle is one ~508 kB chunk (Vite warns above 500 kB); split vendor chunks or lazy-load more when features land.
 - Admin: `lib/api/api-fetch.test.ts` duplicates the frontend test; keep in sync with the client.
+- Backend: `scripts/` is outside `tsconfig` (`rootDir: src`) and the `lint` script, so `grant-role.ts` is not type-checked or linted; cover it with the tests tsconfig follow-up.
+- Backend: add tests for `authenticate`/`requireRole` and the users endpoints (mock `verifierClient`), in M1 QA.
 
 ## Waiting on the founder
 
@@ -93,6 +100,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-25: T1.2 done: auth module (`authenticate`, `optionalAuth`, `requireRole`, `req.auth`/`req.db`), users module (`GET`/`PATCH /users/me`), `grant-role` script, public/authenticated routers.
 - 2026-11-25: T1.1 done: `identity` migration (profiles, user_roles, has_role, signup trigger, RLS, grants); pushed to the dev project; generated types match.
 - 2026-11-24: M0 closed (T0.7): backend, frontend and admin pass typecheck, lint, tests and build; tests for errorHandler, validate, health and apiFetch added.
 - 2026-11-24: T0.6 done: admin env, shadcn components (plus dropdown-menu, table), API client, Query providers, router with AdminLayout (sidebar/drawer), lazy Dashboard, NotFound and error boundary.

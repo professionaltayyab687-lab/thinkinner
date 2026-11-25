@@ -11,7 +11,8 @@
     "lint": "oxlint src tests",
     "db:new": "supabase migration new",
     "db:push": "supabase db push --remote",
-    "db:types": "supabase gen types typescript --remote --output-format text > src/shared/types/database.ts"
+    "grant-role": "tsx scripts/grant-role.ts",
+    "db:types":"supabase gen types typescript --remote --output-format text > src/shared/types/database.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.1",
