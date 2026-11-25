@@ -85,6 +85,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 
 ## Follow-ups / tech debt
 
+- **Before launch (D-017):** auth emails. Get a domain, set up custom SMTP in Supabase (e.g. Resend), turn *Confirm email* back on, edit the confirm/reset email templates, retest register → confirm → login and forgot/reset password. Until then, password reset emails also won't reach most addresses. No code change needed: `RegisterForm` signs users in when sign-up returns a session, and shows "check your email" when it doesn't.
+
 - Run `npx supabase test db` once Docker (local Supabase stack) is available; `supabase/tests/identity_rls.test.sql` has never run. Consider a CI job for pgTAP.
 - Frontend: `/home` is listed as static (○) in the build; it is protected only by the proxy and client-side `useCurrentUser()`. Fine for a placeholder; real consumer pages must fetch per-request data inside Suspense.
 
@@ -104,7 +106,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - Admin: production bundle main chunk is now ~743 kB (was ~508 kB) (Vite warns above 500 kB); split vendor chunks or lazy-load more when features land.
 - Admin: `lib/api/api-fetch.test.ts` duplicates the frontend test; keep in sync with the client.
 - Backend: `scripts/` is outside `tsconfig` (`rootDir: src`) and the `lint` script, so `grant-role.ts` is not type-checked or linted; cover it with the tests tsconfig follow-up.
-- Supabase Auth settings (hosted): add `http://localhost:3000/auth/callback` (and later prod URLs) to the redirect allow-list, set minimum password length to 8, and keep email confirmation on.
+- Supabase Auth settings (hosted): add `http://localhost:3000/auth/callback` (and later prod URLs) to the redirect allow-list and set minimum password length to 8. Email confirmation is off for now (D-017).
 
 ## Waiting on the founder
 
@@ -117,6 +119,7 @@ These block later work, not M0.
 - Moderation owner (blocks community)
 - Payment and video provider choice (Increment 2+)
 - Logo files (SVG); a text logo is used until then
+- A domain and email provider for auth emails (confirmation, password reset); see D-017
 
 ## Session log (newest first, one line each)
 
