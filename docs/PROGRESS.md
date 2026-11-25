@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M1, Identity & access (`milestones/M1-identity.md`)
-**Next task:** T1.1
+**Next task:** T1.2
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -22,7 +22,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 
 | Task | Title | Status |
 |---|---|---|
-| T1.1 | Database: profiles and roles | pending |
+| T1.1 | Database: profiles and roles | done |
 | T1.2 | Backend: authentication and users module | pending |
 | T1.3 | Frontend: authentication flows | pending |
 | T1.4 | Admin: authentication and role guard | pending |
@@ -58,6 +58,9 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T0.7: backend tests get fixed env values from `vitest.config.ts` (`test.env`), so no real `.env` is needed. Frontend uses `vitest.config.mts` (ESM); admin tests run through `vite.config.ts`. `apiFetch` tests sit next to the client (`src/lib/api/api-fetch.test.ts`) in both apps.
 - T0.7: admin `buttonVariants` moved to `components/ui/button-variants.ts` (oxlint only-export-components); admin `vite.config.ts` uses `import.meta.dirname`.
 - T0.7: browser checks: desktop landing, admin dashboard and admin 404 looked right; 360px and the tablet drawer were not checked (the browser window could not be resized; the user will check). The landing hydration warning came from a browser extension attribute (`cz-shortcut-listen`), not app code.
+- T1.1: `display_name` is 1–80 characters or null; the signup trigger trims `raw_user_meta_data.display_name`, cuts it to 80 and stores null when empty. Locale is not taken from signup metadata.
+- T1.1: users get column-level `update` on `profiles` (display_name, preferred_locale, save_private_entries, onboarding_completed_at, deletion_requested_at); id and timestamps are server-managed. `service_role` gets full table access to both tables; `has_role` is executable by `authenticated` only.
+- T1.1: extra indexes: `user_roles(role)`, `user_roles(granted_by)`, partial index on `profiles.deletion_requested_at`.
 
 ## Follow-ups / tech debt
 
@@ -75,6 +78,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - Backend: `tsconfig.json` includes only `src`, so `tests/` is not type-checked; add a `tsconfig` for tests (or include them with `noEmit` typecheck).
 - Admin: production bundle is one ~508 kB chunk (Vite warns above 500 kB); split vendor chunks or lazy-load more when features land.
 - Admin: `lib/api/api-fetch.test.ts` duplicates the frontend test; keep in sync with the client.
+- T1.1: `database.ts` was written by hand for `profiles`, `user_roles` and `has_role` (migration not pushed yet); regenerate with `npm run db:types` after `npm run db:push` and commit the result.
 
 ## Waiting on the founder
 
@@ -90,6 +94,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-25: T1.1 done: `identity` migration (profiles, user_roles, has_role, signup trigger, RLS, grants); types written by hand until pushed.
 - 2026-11-24: M0 closed (T0.7): backend, frontend and admin pass typecheck, lint, tests and build; tests for errorHandler, validate, health and apiFetch added.
 - 2026-11-24: T0.6 done: admin env, shadcn components (plus dropdown-menu, table), API client, Query providers, router with AdminLayout (sidebar/drawer), lazy Dashboard, NotFound and error boundary.
 - 2026-11-24: T0.5 done: frontend env, shadcn components restyled to tokens, API client, Query and next-intl providers, Container/PageHeader, landing page through i18n.

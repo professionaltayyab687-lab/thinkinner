@@ -39,13 +39,66 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          created_at: string
+          deletion_requested_at: string | null
+          display_name: string | null
+          id: string
+          onboarding_completed_at: string | null
+          preferred_locale: string
+          save_private_entries: boolean
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          deletion_requested_at?: string | null
+          display_name?: string | null
+          id: string
+          onboarding_completed_at?: string | null
+          preferred_locale?: string
+          save_private_entries?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          deletion_requested_at?: string | null
+          display_name?: string | null
+          id?: string
+          onboarding_completed_at?: string | null
+          preferred_locale?: string
+          save_private_entries?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          granted_by: string | null
+          role: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          granted_by?: string | null
+          role: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          granted_by?: string | null
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: { Args: { role: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
