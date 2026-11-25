@@ -2,13 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { env } from '@/config/env';
-import {
-  DEFAULT_SIGNED_IN_PATH,
-  LOGIN_PATH,
-  isProtectedPath,
-  isSignedOutOnlyPath,
-  safeNextPath,
-} from '@/config/routes';
+import { decideAuthRedirect } from '@/config/routes';
 
 /** Copies refreshed session cookies onto a redirect, so the refresh is not lost. */
 function redirectWithCookies(url: URL, from: NextResponse): NextResponse {
@@ -45,16 +39,13 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const signedIn = Boolean(data?.claims.sub);
   const { pathname, search } = request.nextUrl;
 
-  if (!signedIn && isProtectedPath(pathname)) {
-    const url = new URL(LOGIN_PATH, request.url);
-    url.searchParams.set('next', `${pathname}${search}`);
-    return redirectWithCookies(url, response);
-  }
-
-  if (signedIn && isSignedOutOnlyPath(pathname)) {
-    const next = safeNextPath(request.nextUrl.searchParams.get('next') ?? DEFAULT_SIGNED_IN_PATH);
-    return redirectWithCookies(new URL(next, request.url), response);
-  }
+  const target = decideAuthRedirect({
+    signedIn,
+    pathname,
+    search,
+    nextParam: request.nextUrl.searchParams.get('next'),
+  });
+  if (target !== null) return redirectWithCookies(new URL(target, request.url), response);
 
   return response;
 }

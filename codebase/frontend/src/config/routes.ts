@@ -43,3 +43,27 @@ export function safeNextPath(next: unknown): string {
   }
   return next;
 }
+
+type RedirectInput = {
+  signedIn: boolean;
+  pathname: string;
+  search: string;
+  /** Raw `next` query value, if any. */
+  nextParam: string | null;
+};
+
+/**
+ * Decides the proxy redirect: signed-out users on protected paths go to login (keeping where they
+ * were going in `next`); signed-in users on signed-out-only pages go to `next` or the default.
+ * Returns the target path with query, or `null` to let the request through.
+ */
+export function decideAuthRedirect({ signedIn, pathname, search, nextParam }: RedirectInput): string | null {
+  if (!signedIn && isProtectedPath(pathname)) {
+    const params = new URLSearchParams({ next: `${pathname}${search}` });
+    return `${LOGIN_PATH}?${params.toString()}`;
+  }
+  if (signedIn && isSignedOutOnlyPath(pathname)) {
+    return safeNextPath(nextParam ?? DEFAULT_SIGNED_IN_PATH);
+  }
+  return null;
+}

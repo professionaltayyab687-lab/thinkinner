@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M1, Identity & access (`milestones/M1-identity.md`)
-**Next task:** T1.5
+**Next task:** T1.5 (run `/close-milestone`)
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -26,11 +26,11 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T1.2 | Backend: authentication and users module | done |
 | T1.3 | Frontend: authentication flows | done |
 | T1.4 | Admin: authentication and role guard | done |
-| T1.5 | QA: close M1 | pending |
+| T1.5 | QA: close M1 | in progress |
 
 ## In-progress notes
 
-(none)
+- T1.5: QA tests are written (via `/next-task`, which may not run checks). Still to do in `/close-milestone`: run typecheck, lint, test, build in backend, frontend and admin and fix failures; run `npx supabase test db` for `supabase/tests/identity_rls.test.sql` (needs the local stack, Docker); give the user the browser checklist; close M1 and tag `m1-done`. None of the new tests has been run yet.
 
 ## Assumptions made (review with the founder or developer)
 
@@ -76,6 +76,10 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T1.4: `RequireRole` (`app/routes/require-role.tsx`) wraps `AdminLayout`: signed out goes to `/login?next=…`, a 401 from `/users/me` signs out, other errors show a retry card, a user without `platform_admin`/`moderator` goes to `/access-denied`, which signs them out. `/login` and `/access-denied` sit outside the guard. The `me` query key includes the user id.
 - T1.4: the sidebar footer shows display name (falls back to email) and the highest admin role (platform admin first). Auth messages are plain English in code (admin has no i18n).
 
+- T1.5: the proxy's redirect decision moved into the pure `decideAuthRedirect()` in `frontend/src/config/routes.ts` so it can be unit-tested; `proxy.ts` only builds the URL and copies cookies.
+- T1.5: frontend "login form validation" is tested at the schema level (`loginSchema`, error keys), so the frontend needs no Testing Library yet. Admin got `@testing-library/react` and `jsdom` (approved list) for the `RequireRole` test, which sets `@vitest-environment jsdom` per file.
+- T1.5: backend tests mock `integrations/supabase/index.js` (getClaims plus a small fake query builder in `tests/fixtures/fake-supabase.ts`). `health.test.ts` now checks 404 on a path outside `/api/v1`, since unknown `/api/v1` paths return 401 without a token (T1.2); the 401 case is in `auth.test.ts`.
+
 ## Follow-ups / tech debt
 
 - Set `tailwindStylesheet` in frontend/admin Prettier config (the token stylesheet now exists: `src/styles/globals.css`), so class sorting knows custom tokens.
@@ -112,6 +116,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-25: T1.5 in progress: QA tests written for backend (auth middleware, requireRole, users/me), pgTAP identity RLS, frontend (routes/redirects, auth schemas, auth errors), admin (RequireRole, guards); checks not run yet.
 - 2026-11-25: T1.4 done: admin Supabase auth client, `AuthProvider`, login and access-not-allowed pages, `RequireRole` guard on the admin layout, token in API client, sidebar footer with name, role and sign out.
 - 2026-11-25: T1.3 done: Supabase server/browser clients, request proxy, auth pages (login, register, forgot/reset password), `/auth/callback`, sign-out action, token in API client, `useCurrentUser()`, placeholder `/home`.
 - 2026-11-25: T1.2 done: auth module (`authenticate`, `optionalAuth`, `requireRole`, `req.auth`/`req.db`), users module (`GET`/`PATCH /users/me`), `grant-role` script, public/authenticated routers.
