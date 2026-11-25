@@ -85,7 +85,13 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 
 ## Follow-ups / tech debt
 
-- **Before launch (D-017):** auth emails. Get a domain, set up custom SMTP in Supabase (e.g. Resend), turn *Confirm email* back on, edit the confirm/reset email templates, retest register → confirm → login and forgot/reset password. Until then, password reset emails also won't reach most addresses. No code change needed: `RegisterForm` signs users in when sign-up returns a session, and shows "check your email" when it doesn't.
+- **Auth hardening, end of Increment 1 (D-017, D-018):** one step after M6, before launch:
+  - domain + custom SMTP in Supabase (e.g. Resend); edit the confirm/reset email templates
+  - turn *Confirm email* back on; retest register → confirm → login (`RegisterForm` already handles both cases)
+  - test forgot/reset password end to end (pages exist since T1.3, untested with real email)
+  - "resend confirmation email" on login (`email_not_confirmed`) and after register
+  - Google sign-in (Supabase OAuth provider, callback through `/auth/callback`, button on login/register, admin unchanged)
+  - redirect allow-list for production URLs; min password length 8 in hosted settings
 
 - Run `npx supabase test db` once Docker (local Supabase stack) is available; `supabase/tests/identity_rls.test.sql` has never run. Consider a CI job for pgTAP.
 - Frontend: `/home` is listed as static (○) in the build; it is protected only by the proxy and client-side `useCurrentUser()`. Fine for a placeholder; real consumer pages must fetch per-request data inside Suspense.
