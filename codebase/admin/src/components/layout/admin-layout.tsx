@@ -4,6 +4,7 @@ import { Dialog as DialogPrimitive } from 'radix-ui';
 import { Outlet } from 'react-router';
 
 import { SidebarNav } from '@/components/layout/sidebar-nav';
+import { SidebarUser } from '@/components/layout/sidebar-user';
 import { Wordmark } from '@/components/layout/wordmark';
 import { Button } from '@/components/ui/button';
 
@@ -18,6 +19,7 @@ export function AdminLayout() {
           <Wordmark />
         </div>
         <SidebarNav />
+        <SidebarUser />
       </aside>
 
       <DialogPrimitive.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
@@ -46,6 +48,7 @@ export function AdminLayout() {
             </div>
             <DialogPrimitive.Description className="sr-only">Admin sections</DialogPrimitive.Description>
             <SidebarNav onNavigate={() => setDrawerOpen(false)} />
+            <SidebarUser />
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>

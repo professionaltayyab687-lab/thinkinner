@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M1, Identity & access (`milestones/M1-identity.md`)
-**Next task:** T1.4
+**Next task:** T1.5
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -25,7 +25,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T1.1 | Database: profiles and roles | done |
 | T1.2 | Backend: authentication and users module | done |
 | T1.3 | Frontend: authentication flows | done |
-| T1.4 | Admin: authentication and role guard | pending |
+| T1.4 | Admin: authentication and role guard | done |
 | T1.5 | QA: close M1 | pending |
 
 ## In-progress notes
@@ -72,6 +72,9 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T1.3: passwords are 8–72 characters in the forms. Register always shows "check your email" (Supabase returns no error for an existing email); forgot password always shows "if an account exists", except for network and rate-limit errors. `email_not_confirmed` is shown, as it only appears after a correct password.
 - T1.3: `/home` is a placeholder protected page (greeting from `useCurrentUser()` plus sign-out) until M3. `auth` messages exist only in `en`, like the other namespaces. The auth layout uses Tailwind's default `max-w-md` for the form column (the design system defines no form width).
 - T1.3: the browser token provider is registered at module load in `providers/auth-sync.tsx`; `AuthSync` clears the Query cache on `SIGNED_OUT` and invalidates on `SIGNED_IN`. Server code uses `lib/api/server.ts` (`serverApiFetch`), which is not exported from `lib/api/index.ts`.
+- T1.4: admin login is email and password only (no register or forgot password; admins reset through the consumer app). The session is kept in localStorage by `supabase-js` (`lib/supabase/client.ts`, which also registers the API token provider). `AuthProvider` sits inside `QueryProvider` and clears the cache on sign-out, invalidates on sign-in.
+- T1.4: `RequireRole` (`app/routes/require-role.tsx`) wraps `AdminLayout`: signed out goes to `/login?next=…`, a 401 from `/users/me` signs out, other errors show a retry card, a user without `platform_admin`/`moderator` goes to `/access-denied`, which signs them out. `/login` and `/access-denied` sit outside the guard. The `me` query key includes the user id.
+- T1.4: the sidebar footer shows display name (falls back to email) and the highest admin role (platform admin first). Auth messages are plain English in code (admin has no i18n).
 
 ## Follow-ups / tech debt
 
@@ -93,6 +96,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - Backend: add tests for `authenticate`/`requireRole` and the users endpoints (mock `verifierClient`), in M1 QA.
 - Supabase Auth settings (hosted): add `http://localhost:3000/auth/callback` (and later prod URLs) to the redirect allow-list, set minimum password length to 8, and keep email confirmation on.
 - Frontend: add tests for `safeNextPath`, `isProtectedPath` and `toAuthErrorKey` in M1 QA.
+- Admin: add tests for `safeNextPath`, `hasAnyRole` and `RequireRole` redirects in M1 QA. The `currentUserSchema` is duplicated from the frontend; keep in sync.
 
 ## Waiting on the founder
 
@@ -108,6 +112,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-25: T1.4 done: admin Supabase auth client, `AuthProvider`, login and access-not-allowed pages, `RequireRole` guard on the admin layout, token in API client, sidebar footer with name, role and sign out.
 - 2026-11-25: T1.3 done: Supabase server/browser clients, request proxy, auth pages (login, register, forgot/reset password), `/auth/callback`, sign-out action, token in API client, `useCurrentUser()`, placeholder `/home`.
 - 2026-11-25: T1.2 done: auth module (`authenticate`, `optionalAuth`, `requireRole`, `req.auth`/`req.db`), users module (`GET`/`PATCH /users/me`), `grant-role` script, public/authenticated routers.
 - 2026-11-25: T1.1 done: `identity` migration (profiles, user_roles, has_role, signup trigger, RLS, grants); pushed to the dev project; generated types match.
