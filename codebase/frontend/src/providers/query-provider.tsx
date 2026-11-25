@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { isApiError } from '@/lib/api';
+import { AuthSync } from '@/providers/auth-sync';
 
 const MAX_RETRIES = 2;
 
@@ -25,5 +26,10 @@ function makeQueryClient(): QueryClient {
 
 export function QueryProvider({ children }: { children: ReactNode }) {
   const [queryClient] = useState(makeQueryClient);
-  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthSync />
+      {children}
+    </QueryClientProvider>
+  );
 }

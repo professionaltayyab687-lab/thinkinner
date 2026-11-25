@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M1, Identity & access (`milestones/M1-identity.md`)
-**Next task:** T1.3
+**Next task:** T1.4
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -24,7 +24,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 |---|---|---|
 | T1.1 | Database: profiles and roles | done |
 | T1.2 | Backend: authentication and users module | done |
-| T1.3 | Frontend: authentication flows | pending |
+| T1.3 | Frontend: authentication flows | done |
 | T1.4 | Admin: authentication and role guard | pending |
 | T1.5 | QA: close M1 | pending |
 
@@ -66,6 +66,12 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T1.2: the authenticated router applies `authenticate` to everything after the public routes, so an unknown `/api/v1` path without a token gets 401, not 404.
 - T1.2: `PATCH /users/me` needs at least one field; `displayName` is trimmed, 1–80 characters, `null` clears it. Response of both endpoints: profile fields (camelCase) plus `roles`.
 - T1.2: `grant-role` runs with `tsx`, finds the user by email through the admin API (paginated `listUsers`), and upserts the role with `granted_by` null. DB errors: 23505 → 409, PGRST116/42501 → 404, other → 500 (`shared/errors/db-error.ts`).
+- T1.3: the bundled Next docs (`node_modules/next/dist/docs`) could not be read (permission denied), so `src/proxy.ts` follows the Next 16 convention from memory: named `proxy` export plus `config.matcher`. Check it runs in M1 QA.
+- T1.3: protected paths are listed by first segment in `config/routes.ts` (consumer routes plus `/professional`); the proxy only checks "signed in". Role checks for `/professional` and the onboarding gate come later. `/reset-password` and `/auth/callback` stay reachable when signed in (the reset link starts a recovery session).
+- T1.3: sign-in, sign-up, reset request and password update run in the browser Supabase client; sign-out is a server action (`features/auth/actions.ts`) and the button clears the Query cache first. Email links go to `/auth/callback?next=…` (PKCE `code` or `token_hash` + `type`); a failed link redirects to `/login?error=link`. `next` is checked by `safeNextPath` (same-site paths only).
+- T1.3: passwords are 8–72 characters in the forms. Register always shows "check your email" (Supabase returns no error for an existing email); forgot password always shows "if an account exists", except for network and rate-limit errors. `email_not_confirmed` is shown, as it only appears after a correct password.
+- T1.3: `/home` is a placeholder protected page (greeting from `useCurrentUser()` plus sign-out) until M3. `auth` messages exist only in `en`, like the other namespaces. The auth layout uses Tailwind's default `max-w-md` for the form column (the design system defines no form width).
+- T1.3: the browser token provider is registered at module load in `providers/auth-sync.tsx`; `AuthSync` clears the Query cache on `SIGNED_OUT` and invalidates on `SIGNED_IN`. Server code uses `lib/api/server.ts` (`serverApiFetch`), which is not exported from `lib/api/index.ts`.
 
 ## Follow-ups / tech debt
 
@@ -85,6 +91,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - Admin: `lib/api/api-fetch.test.ts` duplicates the frontend test; keep in sync with the client.
 - Backend: `scripts/` is outside `tsconfig` (`rootDir: src`) and the `lint` script, so `grant-role.ts` is not type-checked or linted; cover it with the tests tsconfig follow-up.
 - Backend: add tests for `authenticate`/`requireRole` and the users endpoints (mock `verifierClient`), in M1 QA.
+- Supabase Auth settings (hosted): add `http://localhost:3000/auth/callback` (and later prod URLs) to the redirect allow-list, set minimum password length to 8, and keep email confirmation on.
+- Frontend: add tests for `safeNextPath`, `isProtectedPath` and `toAuthErrorKey` in M1 QA.
 
 ## Waiting on the founder
 
@@ -100,6 +108,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-25: T1.3 done: Supabase server/browser clients, request proxy, auth pages (login, register, forgot/reset password), `/auth/callback`, sign-out action, token in API client, `useCurrentUser()`, placeholder `/home`.
 - 2026-11-25: T1.2 done: auth module (`authenticate`, `optionalAuth`, `requireRole`, `req.auth`/`req.db`), users module (`GET`/`PATCH /users/me`), `grant-role` script, public/authenticated routers.
 - 2026-11-25: T1.1 done: `identity` migration (profiles, user_roles, has_role, signup trigger, RLS, grants); pushed to the dev project; generated types match.
 - 2026-11-24: M0 closed (T0.7): backend, frontend and admin pass typecheck, lint, tests and build; tests for errorHandler, validate, health and apiFetch added.
