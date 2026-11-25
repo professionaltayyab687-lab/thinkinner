@@ -1,6 +1,7 @@
 export { authKeys, fetchCurrentUser, useCurrentUser } from '@/features/auth/api/current-user';
 export { signOut } from '@/features/auth/actions';
 export { AuthCard } from '@/features/auth/components/auth-card';
+export { AuthFormSkeleton } from '@/features/auth/components/auth-form-skeleton';
 export { CurrentUserGreeting } from '@/features/auth/components/current-user-greeting';
 export { ForgotPasswordForm } from '@/features/auth/components/forgot-password-form';
 export { LoginForm } from '@/features/auth/components/login-form';

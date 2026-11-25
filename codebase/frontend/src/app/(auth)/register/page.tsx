@@ -1,21 +1,31 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { safeNextPath } from '@/config/routes';
-import { AuthCard, RegisterForm } from '@/features/auth';
+import { AuthCard, AuthFormSkeleton, RegisterForm } from '@/features/auth';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('auth.register');
   return { title: t('title') };
 }
 
+type RegisterSearchParams = PageProps<'/register'>['searchParams'];
+
+/** Reads the query, so it renders inside Suspense (Cache Components). */
+async function RegisterFormFromQuery({ searchParams }: { searchParams: RegisterSearchParams }) {
+  const { next } = await searchParams;
+  return <RegisterForm next={safeNextPath(next)} />;
+}
+
 export default async function RegisterPage({ searchParams }: PageProps<'/register'>) {
   const t = await getTranslations('auth.register');
-  const { next } = await searchParams;
 
   return (
     <AuthCard title={t('title')} description={t('description')}>
-      <RegisterForm next={safeNextPath(next)} />
+      <Suspense fallback={<AuthFormSkeleton />}>
+        <RegisterFormFromQuery searchParams={searchParams} />
+      </Suspense>
     </AuthCard>
   );
 }

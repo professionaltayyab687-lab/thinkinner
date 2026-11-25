@@ -1,8 +1,8 @@
 # Progress
 
 **Increment:** 1 (core consumer journey)
-**Current milestone:** M1, Identity & access (`milestones/M1-identity.md`)
-**Next task:** T1.5 (run `/close-milestone`)
+**Current milestone:** M2, Onboarding, consent & settings (`milestones/M2-onboarding.md`)
+**Next task:** T2.1
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -11,26 +11,27 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | ID | Name | Status |
 |---|---|---|
 | M0 | Foundation & tooling | done |
-| M1 | Identity & access | in progress |
-| M2 | Onboarding, consent & settings | pending |
+| M1 | Identity & access | done |
+| M2 | Onboarding, consent & settings | in progress |
 | M3 | App shell, landing, languages & help | pending |
 | M4 | Learn & self-help | pending |
 | M5 | Check-ins & My Journey | pending |
 | M6 | Professionals & booking requests | pending |
 
-## Current milestone tasks (M1)
+## Current milestone tasks (M2)
 
 | Task | Title | Status |
 |---|---|---|
-| T1.1 | Database: profiles and roles | done |
-| T1.2 | Backend: authentication and users module | done |
-| T1.3 | Frontend: authentication flows | done |
-| T1.4 | Admin: authentication and role guard | done |
-| T1.5 | QA: close M1 | in progress |
+| T2.1 | Database: consent, audit, onboarding fields | pending |
+| T2.2 | Backend: consent, onboarding, deletion and audit | pending |
+| T2.3 | Frontend: onboarding flow | pending |
+| T2.4 | Frontend: settings | pending |
+| T2.5 | Admin: deletion requests and audit log | pending |
+| T2.6 | QA: close M2 | pending |
 
 ## In-progress notes
 
-- T1.5: QA tests are written (via `/next-task`, which may not run checks). Still to do in `/close-milestone`: run typecheck, lint, test, build in backend, frontend and admin and fix failures; run `npx supabase test db` for `supabase/tests/identity_rls.test.sql` (needs the local stack, Docker); give the user the browser checklist; close M1 and tag `m1-done`. None of the new tests has been run yet.
+(none)
 
 ## Assumptions made (review with the founder or developer)
 
@@ -78,9 +79,14 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 
 - T1.5: the proxy's redirect decision moved into the pure `decideAuthRedirect()` in `frontend/src/config/routes.ts` so it can be unit-tested; `proxy.ts` only builds the URL and copies cookies.
 - T1.5: frontend "login form validation" is tested at the schema level (`loginSchema`, error keys), so the frontend needs no Testing Library yet. Admin got `@testing-library/react` and `jsdom` (approved list) for the `RequireRole` test, which sets `@vitest-environment jsdom` per file.
+- T1.5: with `cacheComponents` on, `/login`, `/register` and `/reset-password` failed to prerender (they read `searchParams`/cookies outside Suspense). The title card now renders statically and the form streams in a `<Suspense>` with `AuthFormSkeleton` (Partial Prerender). The build lists the proxy, which confirms the T1.3 `proxy.ts` convention.
+- T1.5: browser checks were not run (user's instruction); the user walks the M1 checklist. The pgTAP RLS test was not run: Docker is not installed, so the local Supabase stack is unavailable.
 - T1.5: backend tests mock `integrations/supabase/index.js` (getClaims plus a small fake query builder in `tests/fixtures/fake-supabase.ts`). `health.test.ts` now checks 404 on a path outside `/api/v1`, since unknown `/api/v1` paths return 401 without a token (T1.2); the 401 case is in `auth.test.ts`.
 
 ## Follow-ups / tech debt
+
+- Run `npx supabase test db` once Docker (local Supabase stack) is available; `supabase/tests/identity_rls.test.sql` has never run. Consider a CI job for pgTAP.
+- Frontend: `/home` is listed as static (○) in the build; it is protected only by the proxy and client-side `useCurrentUser()`. Fine for a placeholder; real consumer pages must fetch per-request data inside Suspense.
 
 - Set `tailwindStylesheet` in frontend/admin Prettier config (the token stylesheet now exists: `src/styles/globals.css`), so class sorting knows custom tokens.
 - Backend: add the user id to request logs now that `req.auth` exists (pino-http `customProps`).
@@ -94,13 +100,11 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - Admin: root `tsconfig.json` has no `paths`, so `shadcn add` writes to a literal `@/` folder; add `compilerOptions.paths` there (or move files after each add). It also adds the `cn` npm package, which must be removed.
 - Admin: `src/lib/utils/cn.ts`, `lib/api` and the ui components duplicate the frontend; keep both copies in sync until a shared package is worth it.
 - Backend: `tsconfig.json` includes only `src`, so `tests/` is not type-checked; add a `tsconfig` for tests (or include them with `noEmit` typecheck).
-- Admin: production bundle is one ~508 kB chunk (Vite warns above 500 kB); split vendor chunks or lazy-load more when features land.
+- Admin: `currentUserSchema` is duplicated from the frontend; keep in sync.
+- Admin: production bundle main chunk is now ~743 kB (was ~508 kB) (Vite warns above 500 kB); split vendor chunks or lazy-load more when features land.
 - Admin: `lib/api/api-fetch.test.ts` duplicates the frontend test; keep in sync with the client.
 - Backend: `scripts/` is outside `tsconfig` (`rootDir: src`) and the `lint` script, so `grant-role.ts` is not type-checked or linted; cover it with the tests tsconfig follow-up.
-- Backend: add tests for `authenticate`/`requireRole` and the users endpoints (mock `verifierClient`), in M1 QA.
 - Supabase Auth settings (hosted): add `http://localhost:3000/auth/callback` (and later prod URLs) to the redirect allow-list, set minimum password length to 8, and keep email confirmation on.
-- Frontend: add tests for `safeNextPath`, `isProtectedPath` and `toAuthErrorKey` in M1 QA.
-- Admin: add tests for `safeNextPath`, `hasAnyRole` and `RequireRole` redirects in M1 QA. The `currentUserSchema` is duplicated from the frontend; keep in sync.
 
 ## Waiting on the founder
 
@@ -116,7 +120,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
-- 2026-11-25: T1.5 in progress: QA tests written for backend (auth middleware, requireRole, users/me), pgTAP identity RLS, frontend (routes/redirects, auth schemas, auth errors), admin (RequireRole, guards); checks not run yet.
+- 2026-11-25: M1 closed (T1.5): backend (32 tests), frontend (45) and admin (24) pass typecheck, lint, tests and build; fixed auth pages prerender under Cache Components; pgTAP and browser checks left to the user.
 - 2026-11-25: T1.4 done: admin Supabase auth client, `AuthProvider`, login and access-not-allowed pages, `RequireRole` guard on the admin layout, token in API client, sidebar footer with name, role and sign out.
 - 2026-11-25: T1.3 done: Supabase server/browser clients, request proxy, auth pages (login, register, forgot/reset password), `/auth/callback`, sign-out action, token in API client, `useCurrentUser()`, placeholder `/home`.
 - 2026-11-25: T1.2 done: auth module (`authenticate`, `optionalAuth`, `requireRole`, `req.auth`/`req.db`), users module (`GET`/`PATCH /users/me`), `grant-role` script, public/authenticated routers.
