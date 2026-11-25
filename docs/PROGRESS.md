@@ -78,7 +78,6 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - Backend: `tsconfig.json` includes only `src`, so `tests/` is not type-checked; add a `tsconfig` for tests (or include them with `noEmit` typecheck).
 - Admin: production bundle is one ~508 kB chunk (Vite warns above 500 kB); split vendor chunks or lazy-load more when features land.
 - Admin: `lib/api/api-fetch.test.ts` duplicates the frontend test; keep in sync with the client.
-- T1.1: `database.ts` was written by hand for `profiles`, `user_roles` and `has_role` (migration not pushed yet); regenerate with `npm run db:types` after `npm run db:push` and commit the result.
 
 ## Waiting on the founder
 
@@ -94,7 +93,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
-- 2026-11-25: T1.1 done: `identity` migration (profiles, user_roles, has_role, signup trigger, RLS, grants); types written by hand until pushed.
+- 2026-11-25: T1.1 done: `identity` migration (profiles, user_roles, has_role, signup trigger, RLS, grants); pushed to the dev project; generated types match.
 - 2026-11-24: M0 closed (T0.7): backend, frontend and admin pass typecheck, lint, tests and build; tests for errorHandler, validate, health and apiFetch added.
 - 2026-11-24: T0.6 done: admin env, shadcn components (plus dropdown-menu, table), API client, Query providers, router with AdminLayout (sidebar/drawer), lazy Dashboard, NotFound and error boundary.
 - 2026-11-24: T0.5 done: frontend env, shadcn components restyled to tokens, API client, Query and next-intl providers, Container/PageHeader, landing page through i18n.
