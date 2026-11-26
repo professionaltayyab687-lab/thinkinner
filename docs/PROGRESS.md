@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M2, Onboarding, consent & settings (`milestones/M2-onboarding.md`)
-**Next task:** T2.1
+**Next task:** T2.2
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -22,7 +22,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 
 | Task | Title | Status |
 |---|---|---|
-| T2.1 | Database: consent, audit, onboarding fields | pending |
+| T2.1 | Database: consent, audit, onboarding fields | done |
 | T2.2 | Backend: consent, onboarding, deletion and audit | pending |
 | T2.3 | Frontend: onboarding flow | pending |
 | T2.4 | Frontend: settings | pending |
@@ -82,6 +82,10 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T1.5: with `cacheComponents` on, `/login`, `/register` and `/reset-password` failed to prerender (they read `searchParams`/cookies outside Suspense). The title card now renders statically and the form streams in a `<Suspense>` with `AuthFormSkeleton` (Partial Prerender). The build lists the proxy, which confirms the T1.3 `proxy.ts` convention.
 - T1.5: browser checks were not run (user's instruction); the user walks the M1 checklist. The pgTAP RLS test was not run: Docker is not installed, so the local Supabase stack is unavailable.
 - T1.5: backend tests mock `integrations/supabase/index.js` (getClaims plus a small fake query builder in `tests/fixtures/fake-supabase.ts`). `health.test.ts` now checks 404 on a path outside `/api/v1`, since unknown `/api/v1` paths return 401 without a token (T1.2); the 401 case is in `auth.test.ts`.
+- T2.1: `consent_records` and `audit_logs` are append-only, so they have no `updated_at`. `consent_records (key, version)` references `consent_versions` (on delete restrict). Neither table gets update/delete grants, even for `service_role`.
+- T2.1: audit entries are inserted only by `service_role` (the audit service uses the service client), so users can't forge entries; `actor_id` is nullable (system actions, `on delete set null`), `target_id` is a nullable uuid, `action` must look like `domain.verb`, `metadata` must be a JSON object.
+- T2.1: `consent_versions` is readable by `anon` and `authenticated` without a `published_at` filter. Version 1 `document_path`s are `/legal/terms`, `/legal/privacy`, `/legal/private-entries` (pages don't exist yet); titles and summaries are English-only placeholder copy for the founder to review.
+- T2.1: `onboarding_intents` is `text[] not null default '{}'` with a subset check; users get column-level update on it.
 
 ## Follow-ups / tech debt
 
@@ -93,6 +97,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
   - Google sign-in (Supabase OAuth provider, callback through `/auth/callback`, button on login/register, admin unchanged)
   - redirect allow-list for production URLs; min password length 8 in hosted settings
 
+- Frontend `/legal/*` pages referenced by `consent_versions.document_path` don't exist yet; consent titles/summaries need translations (`ur`, `ur-Latn`), e.g. by key in i18n messages instead of the DB text.
 - Run `npx supabase test db` once Docker (local Supabase stack) is available; `supabase/tests/identity_rls.test.sql` has never run. Consider a CI job for pgTAP.
 - Frontend: `/home` is listed as static (○) in the build; it is protected only by the proxy and client-side `useCurrentUser()`. Fine for a placeholder; real consumer pages must fetch per-request data inside Suspense.
 
@@ -129,6 +134,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-26: T2.1 done: `consent_and_audit` migration (consent_versions with v1 reference rows, consent_records, audit_logs, profiles.onboarding_intents, RLS, grants); not pushed yet.
 - 2026-11-25: M1 closed (T1.5): backend (32 tests), frontend (45) and admin (24) pass typecheck, lint, tests and build; fixed auth pages prerender under Cache Components; pgTAP and browser checks left to the user.
 - 2026-11-25: T1.4 done: admin Supabase auth client, `AuthProvider`, login and access-not-allowed pages, `RequireRole` guard on the admin layout, token in API client, sidebar footer with name, role and sign out.
 - 2026-11-25: T1.3 done: Supabase server/browser clients, request proxy, auth pages (login, register, forgot/reset password), `/auth/callback`, sign-out action, token in API client, `useCurrentUser()`, placeholder `/home`.
