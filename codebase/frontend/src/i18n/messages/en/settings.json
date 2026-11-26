@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "title": "Settings"
+  },
+  "title": "Settings",
+  "description": "Manage your profile, language, privacy and account.",
+  "save": "Save",
+  "retry": "Try again",
+  "profile": {
+    "title": "Profile",
+    "description": "How ThinkInner greets you.",
+    "displayName": "Display name",
+    "hint": "Optional. Leave it empty if you'd rather not use a name.",
+    "saved": "Your name is saved.",
+    "errors": {
+      "tooLong": "Please use 80 characters or fewer."
+    }
+  },
+  "language": {
+    "title": "Language",
+    "description": "Changes are saved straight away.",
+    "options": {
+      "en": "English",
+      "ur": "اردو",
+      "ur-Latn": "Roman Urdu"
+    },
+    "comingSoon": "Urdu and Roman Urdu screens are on their way. We'll use your choice as soon as they're ready."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "description": "You decide what ThinkInner keeps.",
+    "privateEntries": {
+      "label": "Save my private notes",
+      "onHint": "On: notes you write in check-ins and exercises are saved so you can look back at them.",
+      "offHint": "Off: nothing you write from now on is saved. Turning this off doesn't delete notes you saved before."
+    },
+    "deleteNote": "To remove everything you've saved, request account deletion below.",
+    "history": {
+      "title": "Your consent history",
+      "empty": "No choices recorded yet.",
+      "item": "{document}, version {version}",
+      "granted": "Accepted on {date}",
+      "withdrawn": "Declined or withdrawn on {date}"
+    },
+    "documents": {
+      "terms": "Terms of use",
+      "privacy": "Privacy notice",
+      "private_entries_storage": "Saving private notes"
+    },
+    "readNotice": "Read the privacy notice"
+  },
+  "account": {
+    "title": "Account",
+    "signOutTitle": "Sign out of this device",
+    "deletion": {
+      "title": "Delete your account",
+      "description": "You can ask us to delete your account and the information linked to it.",
+      "open": "Request account deletion",
+      "dialogTitle": "Request account deletion?",
+      "dialogDescription": "Here's what happens next:",
+      "steps": {
+        "review": "Our team receives your request and reviews it.",
+        "removed": "Your account and the information linked to it are then deleted.",
+        "final": "Once deleted, this can't be undone. You can keep using ThinkInner until then."
+      },
+      "cancel": "Keep my account",
+      "confirm": "Send request",
+      "received": "Request received",
+      "receivedText": "We received your deletion request on {date}. Our team will process it, and you can keep using ThinkInner until then."
+    }
+  },
+  "errors": {
+    "save": "We couldn't save this. Check your connection and try again.",
+    "load": "We couldn't load your settings."
+  }
+}

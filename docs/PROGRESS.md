@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M2, Onboarding, consent & settings (`milestones/M2-onboarding.md`)
-**Next task:** T2.4
+**Next task:** T2.5
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -25,7 +25,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T2.1 | Database: consent, audit, onboarding fields | done |
 | T2.2 | Backend: consent, onboarding, deletion and audit | done |
 | T2.3 | Frontend: onboarding flow | done |
-| T2.4 | Frontend: settings | pending |
+| T2.4 | Frontend: settings | done |
 | T2.5 | Admin: deletion requests and audit log | pending |
 | T2.6 | QA: close M2 | pending |
 
@@ -98,6 +98,9 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T2.3: consent labels and "why" lines come from i18n (`onboarding.privacy.items.<key>`), not from the DB title/summary; the "read" link uses `documentPath`. Intent and consent message keys use the API values (snake_case) so they map directly.
 - T2.3: the urgent help link points to `/urgent-help` (`URGENT_HELP_PATH`), which comes with T3.5; the step also shows the always-on general guidance sentence. Options use native checkboxes/radios (`accent-primary`, whole row clickable) instead of a new shadcn Checkbox.
 - T2.3: shared `PROFILE_LOCALES`/`ONBOARDING_INTENTS` moved to `src/constants/profile.ts`; `currentUserSchema` gained `onboardingIntents`, `onboardingCompleted`, `needsConsent`; `CONSENT_REQUIRED` added to frontend `API_ERROR_CODES`.
+- T2.4: `/settings` is a client page (`features/settings`) fed by the cached `useCurrentUser()` plus `GET /me/consents`; four cards: Profile (name form, empty clears it), Language (saves on change), Privacy (private-notes checkbox, consent history, link to `PRIVACY_PATH` `/legal/privacy`), Account (sign out, deletion dialog; once requested, a "request received" alert with the date replaces the button; no cancel endpoint exists).
+- T2.4: optimistic updates for name, language and private notes (profile cache and consent overview), rolled back on error and invalidated on settle; deletion waits for the server. The private-notes toggle records `private_entries_storage` with the latest version from the overview, so it is disabled until that loads. `ChoiceOption` is now exported from the onboarding `index.ts` for reuse.
+- T2.4: dates use next-intl `format.dateTime` (`dateStyle: medium`) with no `timeZone` configured, so next-intl may warn and use the runtime zone; set one (e.g. `Asia/Karachi`) in `i18n/request.ts` if it does.
 
 ## Follow-ups / tech debt
 
@@ -112,6 +115,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - Admin `currentUserSchema` doesn't have the T2.2 fields yet (`onboardingIntents`, `onboardingCompleted`, `needsConsent`); add them in T2.5 if admin needs them (extra fields are ignored by Zod).
 - `/urgent-help` and `/legal/*` pages linked from onboarding don't exist yet (T3.5 and a later legal task).
 - `onboarding` messages exist only in `en`; add `ur` and `ur-Latn` with the languages work.
+- `/settings` has no link from the app yet (navigation comes with the M3 shell); `/legal/privacy` doesn't exist yet.
+- `settings` messages exist only in `en`; add `ur` and `ur-Latn` with the languages work.
 - T2.6: unit tests for `features/onboarding/lib/onboarding.ts` (`onboardingModeFor`, `visibleConsents`, `consentDecisions`) and `privacyFormSchema`.
 - Admin deletion-request list has no email; add it via the auth admin API if admins need it to identify users.
 - T2.6: add tests for consent, onboarding (422 `CONSENT_REQUIRED`), deletion request and admin endpoints; `users.test.ts` and the fake Supabase builder were updated for the new DTO but not run.
@@ -152,6 +157,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-26: T2.4 done: `/settings` with profile, language, privacy (private notes toggle, consent history) and account (sign out, deletion request dialog) sections; optimistic updates with rollback.
 - 2026-11-26: T2.3 done: `/onboarding` flow (about, language, intents, privacy; re-consent shows privacy only), onboarding gate in the `(consumer)` layout, `onboarding` messages.
 - 2026-11-26: T2.2 done: audit module (`recordAudit`, `GET /admin/audit-logs`), consent module (versions, own consents, record), onboarding, deletion request, admin deletion-requests list and audited account delete; cursor pagination helper.
 - 2026-11-26: T2.1 done: `consent_and_audit` migration (consent_versions with v1 reference rows, consent_records, audit_logs, profiles.onboarding_intents, RLS, grants); not pushed yet.

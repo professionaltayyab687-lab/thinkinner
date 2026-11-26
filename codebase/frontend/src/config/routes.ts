@@ -8,6 +8,9 @@ export const ONBOARDING_PATH = '/onboarding';
 /** Public urgent help page (no login). The page itself comes with T3.5. */
 export const URGENT_HELP_PATH = '/urgent-help';
 
+/** Privacy notice (`consent_versions.document_path` of `privacy`). The page comes with a later legal task. */
+export const PRIVACY_PATH = '/legal/privacy';
+
 /** First path segments that need a signed-in user: `(consumer)` routes and the professional portal. */
 const PROTECTED_SEGMENTS = new Set([
   'onboarding',
