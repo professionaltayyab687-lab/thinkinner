@@ -1,0 +1,82 @@
+{
+  "progress": "Step {current} of {total}",
+  "back": "Back",
+  "next": "Continue",
+  "skip": "Skip for now",
+  "finish": "Finish",
+  "save": "Save and continue",
+  "about": {
+    "title": "Welcome to ThinkInner",
+    "intro": "A calm place to understand yourself a little better and practise small, useful skills.",
+    "isTitle": "What ThinkInner is",
+    "is": {
+      "learn": "Short lessons on everyday topics like stress, sleep and relationships.",
+      "practise": "Simple exercises you can try at your own pace.",
+      "checkIn": "Check-ins to notice how you're doing over time.",
+      "professionals": "A way to find verified professionals and send them a request."
+    },
+    "isNotTitle": "What ThinkInner isn't",
+    "isNot": {
+      "diagnosis": "It doesn't diagnose or treat any condition.",
+      "emergency": "It isn't an emergency or crisis service, and no one is watching your activity.",
+      "replacement": "It doesn't replace care from a qualified professional."
+    },
+    "urgentTitle": "Need help right now?",
+    "urgentText": "If you may be in immediate danger, contact local emergency services or go to the nearest emergency department.",
+    "urgentLink": "See urgent help"
+  },
+  "language": {
+    "title": "Choose your language",
+    "description": "You can change this later in settings.",
+    "legend": "Language",
+    "options": {
+      "en": "English",
+      "ur": "اردو",
+      "ur-Latn": "Roman Urdu"
+    },
+    "comingSoon": "Urdu and Roman Urdu screens are on their way. We'll save your choice and use it as soon as they're ready."
+  },
+  "intents": {
+    "title": "What brings you here?",
+    "description": "Choose any that fit. This helps us suggest where to start, and you can skip it.",
+    "legend": "What brings you here",
+    "options": {
+      "understand_feelings": "Understanding my feelings",
+      "manage_stress": "Managing stress or pressure",
+      "learn": "Learning about wellbeing",
+      "practise": "Practising coping skills",
+      "find_professional": "Finding a professional",
+      "exploring": "Just looking around"
+    }
+  },
+  "privacy": {
+    "title": "Your privacy",
+    "description": "Before you start, please read and accept how ThinkInner works with your information.",
+    "reconsentTitle": "We've updated our terms",
+    "reconsentDescription": "Please read and accept the latest version to keep using ThinkInner.",
+    "requiredLegend": "Required",
+    "optionalLegend": "Optional",
+    "read": "Read the full text",
+    "items": {
+      "terms": {
+        "label": "I accept the terms of use",
+        "why": "These explain what ThinkInner offers and its limits."
+      },
+      "privacy": {
+        "label": "I accept the privacy notice",
+        "why": "This explains what we store, why, and how you can delete it."
+      },
+      "private_entries_storage": {
+        "label": "Save my private notes",
+        "why": "Lets you keep notes from check-ins and exercises. Off means nothing you write is saved. You can change this anytime."
+      }
+    },
+    "errors": {
+      "required": "Please accept this to continue."
+    }
+  },
+  "errors": {
+    "save": "We couldn't save this. Check your connection and try again.",
+    "consentChanged": "Our terms changed while you were here. Reload the page to see the latest version."
+  }
+}

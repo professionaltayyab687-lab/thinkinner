@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { ONBOARDING_INTENTS, PROFILE_LOCALES } from '@/constants/profile';
+
 // Error messages are i18n keys under `auth.validation`.
 const email = z.string().trim().min(1, 'emailRequired').pipe(z.email('emailInvalid'));
 
@@ -32,17 +34,20 @@ export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 
 const ROLES = ['consumer', 'professional', 'institution_admin', 'moderator', 'platform_admin'] as const;
-const LOCALES = ['en', 'ur', 'ur-Latn'] as const;
 
 /** `GET /users/me`. Unknown roles are dropped by the API, so the enum is strict here. */
 export const currentUserSchema = z.object({
   id: z.uuid(),
   displayName: z.string().nullable(),
-  preferredLocale: z.enum(LOCALES),
+  preferredLocale: z.enum(PROFILE_LOCALES),
   savePrivateEntries: z.boolean(),
+  onboardingIntents: z.array(z.enum(ONBOARDING_INTENTS)),
   onboardingCompletedAt: z.string().nullable(),
+  onboardingCompleted: z.boolean(),
   deletionRequestedAt: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
   roles: z.array(z.enum(ROLES)),
+  /** Required consent keys still to accept (latest version). Strings, so a new key never breaks parsing. */
+  needsConsent: z.array(z.string()),
 });

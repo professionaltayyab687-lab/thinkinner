@@ -5,4 +5,4 @@ export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = 'en';
 
 /** Message namespaces; each is `messages/<locale>/<namespace>.json`. */
-export const namespaces = ['common', 'landing', 'auth'] as const;
+export const namespaces = ['common', 'landing', 'auth', 'onboarding'] as const;
