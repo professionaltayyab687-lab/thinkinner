@@ -6,6 +6,7 @@ export const ERROR_CODES = {
   notFound: 'NOT_FOUND',
   conflict: 'CONFLICT',
   unprocessable: 'UNPROCESSABLE',
+  consentRequired: 'CONSENT_REQUIRED',
   rateLimited: 'RATE_LIMITED',
   internal: 'INTERNAL_ERROR',
   serviceUnavailable: 'SERVICE_UNAVAILABLE',

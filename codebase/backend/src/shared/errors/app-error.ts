@@ -79,3 +79,10 @@ export class ServiceUnavailableError extends AppError {
     super({ status: 503, code: ERROR_CODES.serviceUnavailable, message, cause });
   }
 }
+
+/** 422 for actions that need the caller's current consent to the required documents first. */
+export class ConsentRequiredError extends AppError {
+  constructor(message = 'Accept the current terms and privacy policy first') {
+    super({ status: 422, code: ERROR_CODES.consentRequired, message });
+  }
+}

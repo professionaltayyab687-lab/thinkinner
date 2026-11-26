@@ -49,6 +49,7 @@ Error:
 | 404 | `NOT_FOUND` | Doesn't exist, **or** the caller may not know it exists |
 | 409 | `CONFLICT` | Duplicate, slot taken, invalid state transition |
 | 422 | `UNPROCESSABLE` | Valid shape but breaks a business rule |
+| 422 | `CONSENT_REQUIRED` | The caller must first accept the current required consents (`needsConsent` on `GET /users/me`) |
 | 429 | `RATE_LIMITED` | Too many requests |
 | 500 | `INTERNAL_ERROR` | Unexpected; details are logged, not returned |
 | 503 | `SERVICE_UNAVAILABLE` | A dependency (AI, email…) is unavailable |

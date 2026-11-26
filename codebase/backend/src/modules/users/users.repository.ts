@@ -1,22 +1,25 @@
 import { z } from 'zod';
 import { serviceClient, type UserScopedClient } from '../../integrations/supabase/index.js';
 import { LOCALES } from '../../shared/constants/locales.js';
+import { ONBOARDING_INTENTS } from '../../shared/constants/onboarding-intents.js';
 import type { Role } from '../../shared/constants/roles.js';
-import { InternalError } from '../../shared/errors/app-error.js';
+import { InternalError, NotFoundError } from '../../shared/errors/app-error.js';
 import { toAppError } from '../../shared/errors/db-error.js';
+import type { CursorPosition } from '../../shared/http/cursor.js';
 import type { Database } from '../../shared/types/database.js';
-import type { Profile, ProfileUpdate } from './users.types.js';
+import type { DeletionRequest, OnboardingInput, Profile, ProfileUpdate } from './users.types.js';
 
 type ProfileUpdateRow = Database['public']['Tables']['profiles']['Update'];
 
 const PROFILE_COLUMNS =
-  'id, display_name, preferred_locale, save_private_entries, onboarding_completed_at, deletion_requested_at, created_at, updated_at';
+  'id, display_name, preferred_locale, save_private_entries, onboarding_intents, onboarding_completed_at, deletion_requested_at, created_at, updated_at';
 
 const profileRowSchema = z.object({
   id: z.string(),
   display_name: z.string().nullable(),
   preferred_locale: z.enum(LOCALES),
   save_private_entries: z.boolean(),
+  onboarding_intents: z.array(z.enum(ONBOARDING_INTENTS)),
   onboarding_completed_at: z.string().nullable(),
   deletion_requested_at: z.string().nullable(),
   created_at: z.string(),
@@ -30,6 +33,7 @@ function toProfile(row: unknown): Profile {
     displayName: r.display_name,
     preferredLocale: r.preferred_locale,
     savePrivateEntries: r.save_private_entries,
+    onboardingIntents: r.onboarding_intents,
     onboardingCompletedAt: r.onboarding_completed_at,
     deletionRequestedAt: r.deletion_requested_at,
     createdAt: r.created_at,
@@ -37,11 +41,44 @@ function toProfile(row: unknown): Profile {
   };
 }
 
+const deletionRequestRowSchema = z.object({
+  id: z.string(),
+  display_name: z.string().nullable(),
+  deletion_requested_at: z.string(),
+  created_at: z.string(),
+});
+
+function toDeletionRequest(row: unknown): DeletionRequest {
+  const r = deletionRequestRowSchema.parse(row);
+  return {
+    userId: r.id,
+    displayName: r.display_name,
+    deletionRequestedAt: r.deletion_requested_at,
+    createdAt: r.created_at,
+  };
+}
+
+/** RLS shows the caller's own profile, and every profile to platform admins. */
 export async function getProfile(db: UserScopedClient, userId: string): Promise<Profile> {
   const { data, error } = await db
     .from('profiles')
     .select(PROFILE_COLUMNS)
     .eq('id', userId)
+    .single();
+  if (error) throw toAppError(error);
+  return toProfile(data);
+}
+
+async function writeProfile(
+  db: UserScopedClient,
+  userId: string,
+  row: ProfileUpdateRow,
+): Promise<Profile> {
+  const { data, error } = await db
+    .from('profiles')
+    .update(row)
+    .eq('id', userId)
+    .select(PROFILE_COLUMNS)
     .single();
   if (error) throw toAppError(error);
   return toProfile(data);
@@ -56,16 +93,62 @@ export async function updateProfile(
   const row: ProfileUpdateRow = {};
   if (update.displayName !== undefined) row.display_name = update.displayName;
   if (update.preferredLocale !== undefined) row.preferred_locale = update.preferredLocale;
-  if (update.savePrivateEntries !== undefined) row.save_private_entries = update.savePrivateEntries;
+  return writeProfile(db, userId, row);
+}
 
-  const { data, error } = await db
+export async function saveOnboarding(
+  db: UserScopedClient,
+  userId: string,
+  input: OnboardingInput & { completedAt: string },
+): Promise<Profile> {
+  return writeProfile(db, userId, {
+    onboarding_intents: input.intents,
+    preferred_locale: input.preferredLocale,
+    onboarding_completed_at: input.completedAt,
+  });
+}
+
+export async function markDeletionRequested(
+  db: UserScopedClient,
+  userId: string,
+  requestedAt: string,
+): Promise<Profile> {
+  return writeProfile(db, userId, { deletion_requested_at: requestedAt });
+}
+
+/** Oldest request first. RLS (`profiles_select_platform_admin`) limits this to platform admins. */
+export async function listDeletionRequests(
+  db: UserScopedClient,
+  page: { limit: number; after: CursorPosition | null },
+): Promise<DeletionRequest[]> {
+  let query = db
     .from('profiles')
-    .update(row)
-    .eq('id', userId)
-    .select(PROFILE_COLUMNS)
-    .single();
+    .select('id, display_name, deletion_requested_at, created_at')
+    .not('deletion_requested_at', 'is', null);
+  if (page.after) {
+    // Values come from a validated cursor (ISO timestamp, UUID), so they are safe in the filter.
+    const { at, id } = page.after;
+    query = query.or(
+      `deletion_requested_at.gt."${at}",and(deletion_requested_at.eq."${at}",id.gt.${id})`,
+    );
+  }
+
+  const { data, error } = await query
+    .order('deletion_requested_at', { ascending: true })
+    .order('id', { ascending: true })
+    .limit(page.limit + 1);
   if (error) throw toAppError(error);
-  return toProfile(data);
+  return z.array(z.unknown()).parse(data).map(toDeletionRequest);
+}
+
+/** Deletes the auth user; profile, roles and consent records cascade. */
+export async function deleteAuthUserAsService(userId: string): Promise<void> {
+  // RLS bypass: deleting an auth user needs the admin API and the secret key.
+  const { error } = await serviceClient.auth.admin.deleteUser(userId);
+  if (error) {
+    if (error.status === 404) throw new NotFoundError();
+    throw new InternalError(error);
+  }
 }
 
 const USERS_PAGE_SIZE = 1000;

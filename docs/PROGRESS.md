@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M2, Onboarding, consent & settings (`milestones/M2-onboarding.md`)
-**Next task:** T2.2
+**Next task:** T2.3
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -23,7 +23,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | Task | Title | Status |
 |---|---|---|
 | T2.1 | Database: consent, audit, onboarding fields | done |
-| T2.2 | Backend: consent, onboarding, deletion and audit | pending |
+| T2.2 | Backend: consent, onboarding, deletion and audit | done |
 | T2.3 | Frontend: onboarding flow | pending |
 | T2.4 | Frontend: settings | pending |
 | T2.5 | Admin: deletion requests and audit log | pending |
@@ -86,6 +86,12 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T2.1: audit entries are inserted only by `service_role` (the audit service uses the service client), so users can't forge entries; `actor_id` is nullable (system actions, `on delete set null`), `target_id` is a nullable uuid, `action` must look like `domain.verb`, `metadata` must be a JSON object.
 - T2.1: `consent_versions` is readable by `anon` and `authenticated` without a `published_at` filter. Version 1 `document_path`s are `/legal/terms`, `/legal/privacy`, `/legal/private-entries` (pages don't exist yet); titles and summaries are English-only placeholder copy for the founder to review.
 - T2.1: `onboarding_intents` is `text[] not null default '{}'` with a subset check; users get column-level update on it.
+- T2.2: `GET /consent/versions` sits on the authenticated router (onboarding runs after sign-up); it returns the latest *published* version per key. `POST /me/consents` returns 201 with the new record; a version other than the latest is 422 `UNPROCESSABLE`. Withdrawing a required consent is allowed and puts the key back in `needsConsent`.
+- T2.2: `savePrivateEntries` was removed from `PATCH /users/me`; it changes only through the `private_entries_storage` consent, written by the consent repository (users already depends on consent, so no import cycle). Record insert and flag update are two writes, not one transaction.
+- T2.2: new error code `CONSENT_REQUIRED` (422), added to api-conventions. Every profile response (`GET`/`PATCH /users/me`, onboarding, deletion request) carries `onboardingIntents`, `onboardingCompleted` and `needsConsent`.
+- T2.2: onboarding accepts an empty `intents` list (skipped question), drops duplicates, and keeps the first `onboardingCompletedAt` when repeated. Deletion request is idempotent: a second call writes no audit entry.
+- T2.2: all three admin endpoints need `platform_admin` (RLS shows other profiles and audit logs only to them); `/admin` as a whole needs `platform_admin` or `moderator`. Admins cannot delete their own account, and only accounts with a pending request can be deleted (else 422). Audit entries are written after the action succeeds; list reads are not audited.
+- T2.2: `recordAudit` uses the service client also from the user's deletion-request route (audit inserts are service-role only by design, T2.1). Cursors are base64url JSON `{at, id}` keyset positions (`shared/http/cursor.ts`); audit logs newest first, deletion requests oldest first. Deletion requests show user id and display name only (no email).
 
 ## Follow-ups / tech debt
 
@@ -97,6 +103,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
   - Google sign-in (Supabase OAuth provider, callback through `/auth/callback`, button on login/register, admin unchanged)
   - redirect allow-list for production URLs; min password length 8 in hosted settings
 
+- Admin deletion-request list has no email; add it via the auth admin API if admins need it to identify users.
+- T2.6: add tests for consent, onboarding (422 `CONSENT_REQUIRED`), deletion request and admin endpoints; `users.test.ts` and the fake Supabase builder were updated for the new DTO but not run.
 - Frontend `/legal/*` pages referenced by `consent_versions.document_path` don't exist yet; consent titles/summaries need translations (`ur`, `ur-Latn`), e.g. by key in i18n messages instead of the DB text.
 - Run `npx supabase test db` once Docker (local Supabase stack) is available; `supabase/tests/identity_rls.test.sql` has never run. Consider a CI job for pgTAP.
 - Frontend: `/home` is listed as static (○) in the build; it is protected only by the proxy and client-side `useCurrentUser()`. Fine for a placeholder; real consumer pages must fetch per-request data inside Suspense.
@@ -134,6 +142,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-26: T2.2 done: audit module (`recordAudit`, `GET /admin/audit-logs`), consent module (versions, own consents, record), onboarding, deletion request, admin deletion-requests list and audited account delete; cursor pagination helper.
 - 2026-11-26: T2.1 done: `consent_and_audit` migration (consent_versions with v1 reference rows, consent_records, audit_logs, profiles.onboarding_intents, RLS, grants); not pushed yet.
 - 2026-11-25: M1 closed (T1.5): backend (32 tests), frontend (45) and admin (24) pass typecheck, lint, tests and build; fixed auth pages prerender under Cache Components; pgTAP and browser checks left to the user.
 - 2026-11-25: T1.4 done: admin Supabase auth client, `AuthProvider`, login and access-not-allowed pages, `RequireRole` guard on the admin layout, token in API client, sidebar footer with name, role and sign out.

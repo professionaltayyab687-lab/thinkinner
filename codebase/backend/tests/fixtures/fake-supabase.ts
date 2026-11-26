@@ -24,17 +24,28 @@ export function createFakeDb(results: Record<string, QueryResult>): FakeDb {
 
   function from(table: string) {
     const result = (): Promise<QueryResult> => Promise.resolve(results[table] ?? NO_ROWS);
-    const builder = {
+    // Filters and modifiers are awaited directly (lists) or followed by more calls, so they
+    // return both a promise and the builder.
+    const chain = () => Object.assign(result(), builder);
+    const builder: Record<string, (...args: unknown[]) => unknown> = {
       select: () => builder,
+      insert: () => builder,
       update: (values: unknown) => {
         updates.push({ table, values });
         return builder;
       },
-      // `.eq()` is awaited directly (lists) or followed by more calls, so it returns both.
-      eq: (column: string, value: unknown) => {
-        filters.push({ table, column, value });
-        return Object.assign(result(), builder);
+      eq: (column: unknown, value: unknown) => {
+        filters.push({ table, column: String(column), value });
+        return chain();
       },
+      not: chain,
+      lt: chain,
+      lte: chain,
+      gt: chain,
+      gte: chain,
+      or: chain,
+      order: chain,
+      limit: chain,
       single: result,
     };
     return builder;

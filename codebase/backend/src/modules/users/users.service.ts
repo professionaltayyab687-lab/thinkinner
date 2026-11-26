@@ -1,25 +1,115 @@
 import type { Role } from '../../shared/constants/roles.js';
-import { NotFoundError } from '../../shared/errors/app-error.js';
-import type { RequestContext } from '../../shared/types/request-context.js';
 import {
+  ConsentRequiredError,
+  NotFoundError,
+  UnprocessableError,
+} from '../../shared/errors/app-error.js';
+import { decodeCursor, toPage } from '../../shared/http/cursor.js';
+import type { RequestContext } from '../../shared/types/request-context.js';
+import type { PageRequest } from '../../shared/validation/pagination.js';
+import { recordAudit } from '../audit/index.js';
+import { listMissingRequiredConsents } from '../consent/index.js';
+import {
+  deleteAuthUserAsService,
   findUserIdByEmailAsService,
   getProfile,
   grantRoleAsService,
+  listDeletionRequests,
+  markDeletionRequested,
+  saveOnboarding,
   updateProfile,
 } from './users.repository.js';
-import type { Me, ProfileUpdate } from './users.types.js';
+import type {
+  DeletionRequest,
+  Me,
+  OnboardingInput,
+  Profile,
+  ProfileUpdate,
+} from './users.types.js';
 
-// Ownership: every query is filtered by ctx.userId, and RLS limits the user-scoped client to the
-// caller's own profile as well.
+// Ownership: caller endpoints filter by ctx.userId, and RLS limits the user-scoped client to the
+// caller's own profile as well (platform admins can read every profile).
+
+async function toMe(ctx: RequestContext, profile: Profile): Promise<Me> {
+  const needsConsent = await listMissingRequiredConsents(ctx);
+  return {
+    ...profile,
+    roles: ctx.roles,
+    onboardingCompleted: profile.onboardingCompletedAt !== null,
+    needsConsent,
+  };
+}
 
 export async function getMe(ctx: RequestContext): Promise<Me> {
-  const profile = await getProfile(ctx.db, ctx.userId);
-  return { ...profile, roles: ctx.roles };
+  return toMe(ctx, await getProfile(ctx.db, ctx.userId));
 }
 
 export async function updateMe(ctx: RequestContext, update: ProfileUpdate): Promise<Me> {
-  const profile = await updateProfile(ctx.db, ctx.userId, update);
-  return { ...profile, roles: ctx.roles };
+  return toMe(ctx, await updateProfile(ctx.db, ctx.userId, update));
+}
+
+/**
+ * Saves the onboarding answers. Needs the current required consents. Repeating it updates the
+ * answers but keeps the first completion time.
+ */
+export async function completeOnboarding(ctx: RequestContext, input: OnboardingInput): Promise<Me> {
+  const missing = await listMissingRequiredConsents(ctx);
+  if (missing.length > 0) throw new ConsentRequiredError();
+
+  const current = await getProfile(ctx.db, ctx.userId);
+  const profile = await saveOnboarding(ctx.db, ctx.userId, {
+    ...input,
+    completedAt: current.onboardingCompletedAt ?? new Date().toISOString(),
+  });
+  return { ...profile, roles: ctx.roles, onboardingCompleted: true, needsConsent: [] };
+}
+
+/** Marks the caller's account for deletion by an admin. Asking again changes nothing. */
+export async function requestDeletion(ctx: RequestContext): Promise<Me> {
+  const current = await getProfile(ctx.db, ctx.userId);
+  if (current.deletionRequestedAt) return toMe(ctx, current);
+
+  const profile = await markDeletionRequested(ctx.db, ctx.userId, new Date().toISOString());
+  await recordAudit({
+    actorId: ctx.userId,
+    action: 'user.deletion_requested',
+    targetType: 'user',
+    targetId: ctx.userId,
+  });
+  return toMe(ctx, profile);
+}
+
+export async function listDeletionRequestPage(
+  ctx: RequestContext,
+  page: PageRequest,
+): Promise<{ items: DeletionRequest[]; nextCursor: string | null }> {
+  const after = page.cursor ? decodeCursor(page.cursor) : null;
+  const rows = await listDeletionRequests(ctx.db, { limit: page.limit, after });
+  return toPage(rows, page.limit, (row) => ({ at: row.deletionRequestedAt, id: row.userId }));
+}
+
+/** Platform admin deletes an account whose owner asked for it. Audited. */
+export async function deleteRequestedAccount(
+  ctx: RequestContext,
+  userId: string,
+): Promise<{ id: string; deleted: true }> {
+  if (userId === ctx.userId) {
+    throw new UnprocessableError('You cannot delete your own account here');
+  }
+  const profile = await getProfile(ctx.db, userId);
+  if (!profile.deletionRequestedAt) {
+    throw new UnprocessableError('This user has not asked for their account to be deleted');
+  }
+
+  await deleteAuthUserAsService(userId);
+  await recordAudit({
+    actorId: ctx.userId,
+    action: 'user.deleted',
+    targetType: 'user',
+    targetId: userId,
+    metadata: { deletionRequestedAt: profile.deletionRequestedAt },
+  });
+  return { id: userId, deleted: true };
 }
 
 /**

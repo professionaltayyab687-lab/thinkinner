@@ -22,11 +22,33 @@ const profileRow = {
   display_name: 'Sana',
   preferred_locale: 'en',
   save_private_entries: false,
+  onboarding_intents: [],
   onboarding_completed_at: null,
   deletion_requested_at: null,
   created_at: '2026-11-25T10:00:00.000Z',
   updated_at: '2026-11-25T10:00:00.000Z',
 };
+
+const consentVersionRows = [
+  {
+    key: 'privacy',
+    version: 1,
+    title: 'Privacy',
+    summary: 'S',
+    document_path: '/legal/privacy',
+    required: true,
+    published_at: '2026-11-26T10:00:00.000Z',
+  },
+  {
+    key: 'terms',
+    version: 1,
+    title: 'Terms',
+    summary: 'S',
+    document_path: '/legal/terms',
+    required: true,
+    published_at: '2026-11-26T10:00:00.000Z',
+  },
+];
 
 let db: FakeDb;
 
@@ -35,6 +57,8 @@ beforeEach(() => {
   db = createFakeDb({
     user_roles: { data: [{ role: 'consumer' }], error: null },
     profiles: { data: profileRow, error: null },
+    consent_versions: { data: consentVersionRows, error: null },
+    consent_records: { data: [], error: null },
   });
   supabase.getClaims.mockResolvedValue({
     data: { claims: { sub: USER_ID, role: 'authenticated' } },
@@ -55,11 +79,14 @@ describe('GET /api/v1/users/me', () => {
       displayName: 'Sana',
       preferredLocale: 'en',
       savePrivateEntries: false,
+      onboardingIntents: [],
       onboardingCompletedAt: null,
+      onboardingCompleted: false,
       deletionRequestedAt: null,
       createdAt: '2026-11-25T10:00:00.000Z',
       updatedAt: '2026-11-25T10:00:00.000Z',
       roles: ['consumer'],
+      needsConsent: ['privacy', 'terms'],
     });
     expect(db.filters).toContainEqual({ table: 'profiles', column: 'id', value: USER_ID });
   });
@@ -94,7 +121,8 @@ describe('PATCH /api/v1/users/me', () => {
     expect(db.updates).toEqual([
       {
         table: 'profiles',
-        values: { display_name: 'Sana', preferred_locale: 'ur', save_private_entries: true },
+        // savePrivateEntries changes only through the private_entries_storage consent.
+        values: { display_name: 'Sana', preferred_locale: 'ur' },
       },
     ]);
   });
@@ -121,7 +149,7 @@ describe('PATCH /api/v1/users/me', () => {
     ['an empty name', { displayName: '   ' }],
     ['a name over 80 characters', { displayName: 'a'.repeat(81) }],
     ['an unknown locale', { preferredLocale: 'fr' }],
-    ['a non-boolean flag', { savePrivateEntries: 'yes' }],
+    ['only the consent-managed flag', { savePrivateEntries: true }],
   ])('returns 400 for %s', async (_label, body) => {
     const res = await request(app).patch('/api/v1/users/me').set(auth).send(body);
 
