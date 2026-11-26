@@ -39,6 +39,110 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_logs: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          id: string
+          metadata: Json
+          target_id: string | null
+          target_type: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json
+          target_id?: string | null
+          target_type: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json
+          target_id?: string | null
+          target_type?: string
+        }
+        Relationships: []
+      }
+      consent_records: {
+        Row: {
+          created_at: string
+          granted: boolean
+          id: string
+          key: string
+          user_id: string
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          granted: boolean
+          id?: string
+          key: string
+          user_id: string
+          version: number
+        }
+        Update: {
+          created_at?: string
+          granted?: boolean
+          id?: string
+          key?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consent_records_key_version_fkey"
+            columns: ["key", "version"]
+            isOneToOne: false
+            referencedRelation: "consent_versions"
+            referencedColumns: ["key", "version"]
+          },
+        ]
+      }
+      consent_versions: {
+        Row: {
+          created_at: string
+          document_path: string
+          id: string
+          key: string
+          published_at: string
+          required: boolean
+          summary: string
+          title: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          document_path: string
+          id?: string
+          key: string
+          published_at?: string
+          required: boolean
+          summary: string
+          title: string
+          updated_at?: string
+          version: number
+        }
+        Update: {
+          created_at?: string
+          document_path?: string
+          id?: string
+          key?: string
+          published_at?: string
+          required?: boolean
+          summary?: string
+          title?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -46,6 +150,7 @@ export type Database = {
           display_name: string | null
           id: string
           onboarding_completed_at: string | null
+          onboarding_intents: string[]
           preferred_locale: string
           save_private_entries: boolean
           updated_at: string
@@ -56,6 +161,7 @@ export type Database = {
           display_name?: string | null
           id: string
           onboarding_completed_at?: string | null
+          onboarding_intents?: string[]
           preferred_locale?: string
           save_private_entries?: boolean
           updated_at?: string
@@ -66,6 +172,7 @@ export type Database = {
           display_name?: string | null
           id?: string
           onboarding_completed_at?: string | null
+          onboarding_intents?: string[]
           preferred_locale?: string
           save_private_entries?: boolean
           updated_at?: string
