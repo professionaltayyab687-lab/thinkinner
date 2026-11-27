@@ -14,13 +14,14 @@ import {
   findUserIdByEmailAsService,
   getProfile,
   grantRoleAsService,
+  getUserEmailAsService,
   listDeletionRequests,
   markDeletionRequested,
   saveOnboarding,
   updateProfile,
 } from './users.repository.js';
 import type {
-  DeletionRequest,
+  DeletionRequestWithEmail,
   Me,
   OnboardingInput,
   Profile,
@@ -82,10 +83,18 @@ export async function requestDeletion(ctx: RequestContext): Promise<Me> {
 export async function listDeletionRequestPage(
   ctx: RequestContext,
   page: PageRequest,
-): Promise<{ items: DeletionRequest[]; nextCursor: string | null }> {
+): Promise<{ items: DeletionRequestWithEmail[]; nextCursor: string | null }> {
   const after = page.cursor ? decodeCursor(page.cursor) : null;
   const rows = await listDeletionRequests(ctx.db, { limit: page.limit, after });
-  return toPage(rows, page.limit, (row) => ({ at: row.deletionRequestedAt, id: row.userId }));
+  const { items, nextCursor } = toPage(rows, page.limit, (row) => ({
+    at: row.deletionRequestedAt,
+    id: row.userId,
+  }));
+  // Admins confirm a deletion by typing the account email, so the list carries it.
+  const withEmail = await Promise.all(
+    items.map(async (item) => ({ ...item, email: await getUserEmailAsService(item.userId) })),
+  );
+  return { items: withEmail, nextCursor };
 }
 
 /** Platform admin deletes an account whose owner asked for it. Audited. */

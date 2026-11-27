@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M2, Onboarding, consent & settings (`milestones/M2-onboarding.md`)
-**Next task:** T2.5
+**Next task:** T2.6
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -26,7 +26,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T2.2 | Backend: consent, onboarding, deletion and audit | done |
 | T2.3 | Frontend: onboarding flow | done |
 | T2.4 | Frontend: settings | done |
-| T2.5 | Admin: deletion requests and audit log | pending |
+| T2.5 | Admin: deletion requests and audit log | done |
 | T2.6 | QA: close M2 | pending |
 
 ## In-progress notes
@@ -101,6 +101,11 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T2.4: `/settings` is a client page (`features/settings`) fed by the cached `useCurrentUser()` plus `GET /me/consents`; four cards: Profile (name form, empty clears it), Language (saves on change), Privacy (private-notes checkbox, consent history, link to `PRIVACY_PATH` `/legal/privacy`), Account (sign out, deletion dialog; once requested, a "request received" alert with the date replaces the button; no cancel endpoint exists).
 - T2.4: optimistic updates for name, language and private notes (profile cache and consent overview), rolled back on error and invalidated on settle; deletion waits for the server. The private-notes toggle records `private_entries_storage` with the latest version from the overview, so it is disabled until that loads. `ChoiceOption` is now exported from the onboarding `index.ts` for reuse.
 - T2.4: dates use next-intl `format.dateTime` (`dateStyle: medium`) with no `timeZone` configured, so next-intl may warn and use the runtime zone; set one (e.g. `Asia/Karachi`) in `i18n/request.ts` if it does.
+- T2.5: the typed confirmation needs the account email, so `GET /admin/deletion-requests` now returns `email` (one `auth.admin.getUserById` per row, service client; null when missing). Rows without an email can't be processed in the UI. The match is case-insensitive and trimmed.
+- T2.5: the deletion-requests list lives at `/users` ("Users" in the sidebar) and the audit log at `/audit-log`; both nav entries show only to `platform_admin` (`NavItem.roles`), as both endpoints need that role. Moderators reaching the URL see a "no access" error from the 403.
+- T2.5: pagination is "First page" / "Next page" with the cursor in the URL (`useCursorParam`); there is no "previous page" (keyset cursors only go forward; browser back works). Audit filters (action, actor id, from/to dates) live in the URL; dates are local calendar days sent as ISO start/end of day. Changing filters drops the cursor.
+- T2.5: the audit log shows actor and target as short ids (full id on hover) and metadata as key/value pairs; the API returns no names. A successful deletion invalidates the users and audit queries and shows a success alert linking to the audit log.
+- T2.5: shared `DataTable`, `ConfirmDialog` (optional typed confirmation) and `EmptyState` added in `components/shared`; `formatDateTime`/`shortId` in `lib/utils/format.ts` (`en-GB`, local zone).
 
 ## Follow-ups / tech debt
 
@@ -118,7 +123,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - `/settings` has no link from the app yet (navigation comes with the M3 shell); `/legal/privacy` doesn't exist yet.
 - `settings` messages exist only in `en`; add `ur` and `ur-Latn` with the languages work.
 - T2.6: unit tests for `features/onboarding/lib/onboarding.ts` (`onboardingModeFor`, `visibleConsents`, `consentDecisions`) and `privacyFormSchema`.
-- Admin deletion-request list has no email; add it via the auth admin API if admins need it to identify users.
+- T2.6: backend test for the `email` field on `GET /admin/deletion-requests` (fake service client needs `auth.admin.getUserById`); admin tests for `ConfirmDialog` typed confirmation and `filtersFromParams`/`toApiFilters`.
+- Audit log: show actor/target names or emails instead of short ids once an admin users lookup exists.
 - T2.6: add tests for consent, onboarding (422 `CONSENT_REQUIRED`), deletion request and admin endpoints; `users.test.ts` and the fake Supabase builder were updated for the new DTO but not run.
 - Frontend `/legal/*` pages referenced by `consent_versions.document_path` don't exist yet; consent titles/summaries need translations (`ur`, `ur-Latn`), e.g. by key in i18n messages instead of the DB text.
 - Run `npx supabase test db` once Docker (local Supabase stack) is available; `supabase/tests/identity_rls.test.sql` has never run. Consider a CI job for pgTAP.
@@ -157,6 +163,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-27: T2.5 done: admin `/users` deletion requests with typed-email "process deletion" dialog, `/audit-log` with URL filters and cursor pagination, shared DataTable/ConfirmDialog/EmptyState, platform-admin nav entries; backend list now returns email.
 - 2026-11-26: T2.4 done: `/settings` with profile, language, privacy (private notes toggle, consent history) and account (sign out, deletion request dialog) sections; optimistic updates with rollback.
 - 2026-11-26: T2.3 done: `/onboarding` flow (about, language, intents, privacy; re-consent shows privacy only), onboarding gate in the `(consumer)` layout, `onboarding` messages.
 - 2026-11-26: T2.2 done: audit module (`recordAudit`, `GET /admin/audit-logs`), consent module (versions, own consents, record), onboarding, deletion request, admin deletion-requests list and audited account delete; cursor pagination helper.

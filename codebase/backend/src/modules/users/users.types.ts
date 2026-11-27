@@ -33,3 +33,6 @@ export type DeletionRequest = {
   deletionRequestedAt: string;
   createdAt: string;
 };
+
+/** A deletion request with the account email, so an admin can confirm by typing it. */
+export type DeletionRequestWithEmail = DeletionRequest & { email: string | null };

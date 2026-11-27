@@ -151,6 +151,17 @@ export async function deleteAuthUserAsService(userId: string): Promise<void> {
   }
 }
 
+/** Email of an auth user, or null when the user or the email is missing. */
+export async function getUserEmailAsService(userId: string): Promise<string | null> {
+  // RLS bypass: auth.users is only readable through the admin API, which needs the secret key.
+  const { data, error } = await serviceClient.auth.admin.getUserById(userId);
+  if (error) {
+    if (error.status === 404) return null;
+    throw new InternalError(error);
+  }
+  return data.user.email ?? null;
+}
+
 const USERS_PAGE_SIZE = 1000;
 
 /** Finds an auth user by email (case-insensitive). Returns null when none matches. */

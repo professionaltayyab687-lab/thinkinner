@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router';
 
 import { NAV_ITEMS } from '@/components/layout/nav-items';
+import { hasAnyRole, useCurrentUser } from '@/features/auth';
 import { cn } from '@/lib/utils/cn';
 
 type SidebarNavProps = {
@@ -10,9 +11,13 @@ type SidebarNavProps = {
 
 /** Active item: teal label and icon plus a start-edge bar, so state is not shown by colour alone. */
 export function SidebarNav({ onNavigate }: SidebarNavProps) {
+  const { data: user } = useCurrentUser();
+  const userRoles = user?.roles ?? [];
+  const items = NAV_ITEMS.filter((item) => !item.roles || hasAnyRole(userRoles, item.roles));
+
   return (
     <nav aria-label="Main" className="flex flex-col gap-1">
-      {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+      {items.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}

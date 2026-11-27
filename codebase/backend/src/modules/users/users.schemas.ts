@@ -56,6 +56,7 @@ export type MeDto = z.infer<typeof meDtoSchema>;
 export const deletionRequestDtoSchema = z.object({
   userId: z.uuid(),
   displayName: z.string().nullable(),
+  email: z.string().nullable(),
   deletionRequestedAt: z.string(),
   createdAt: z.string(),
 });
