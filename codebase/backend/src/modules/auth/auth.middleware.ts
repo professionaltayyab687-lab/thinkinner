@@ -46,8 +46,11 @@ export function requireRole(...roles: [Role, ...Role[]]): RequestHandler {
   };
 }
 
-/** Context for services. Throws 401 when the route was not behind `authenticate`. */
-export function getRequestContext(req: Request): RequestContext {
+/**
+ * Context for services. Throws 401 when the route was not behind `authenticate`. Takes only the
+ * fields it reads, so handlers with parsed (typed) query or params can pass `req`.
+ */
+export function getRequestContext(req: Pick<Request, 'auth' | 'db'>): RequestContext {
   if (!req.auth || !req.db) throw new UnauthenticatedError();
   return { userId: req.auth.userId, roles: req.auth.roles, db: req.db };
 }

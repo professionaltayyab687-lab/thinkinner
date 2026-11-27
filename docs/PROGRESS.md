@@ -1,8 +1,8 @@
 # Progress
 
 **Increment:** 1 (core consumer journey)
-**Current milestone:** M2, Onboarding, consent & settings (`milestones/M2-onboarding.md`)
-**Next task:** T2.6
+**Current milestone:** M3, App shell, landing, languages & help (`milestones/M3-shell.md`)
+**Next task:** T3.1
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -12,22 +12,22 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 |---|---|---|
 | M0 | Foundation & tooling | done |
 | M1 | Identity & access | done |
-| M2 | Onboarding, consent & settings | in progress |
-| M3 | App shell, landing, languages & help | pending |
+| M2 | Onboarding, consent & settings | done |
+| M3 | App shell, landing, languages & help | in progress |
 | M4 | Learn & self-help | pending |
 | M5 | Check-ins & My Journey | pending |
 | M6 | Professionals & booking requests | pending |
 
-## Current milestone tasks (M2)
+## Current milestone tasks (M3)
 
 | Task | Title | Status |
 |---|---|---|
-| T2.1 | Database: consent, audit, onboarding fields | done |
-| T2.2 | Backend: consent, onboarding, deletion and audit | done |
-| T2.3 | Frontend: onboarding flow | done |
-| T2.4 | Frontend: settings | done |
-| T2.5 | Admin: deletion requests and audit log | done |
-| T2.6 | QA: close M2 | pending |
+| T3.1 | Languages: Urdu and Roman Urdu | pending |
+| T3.2 | Consumer app shell | pending |
+| T3.3 | Home | pending |
+| T3.4 | Marketing pages | pending |
+| T3.5 | Urgent help page | pending |
+| T3.6 | QA: close M3 | pending |
 
 ## In-progress notes
 
@@ -106,6 +106,10 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T2.5: pagination is "First page" / "Next page" with the cursor in the URL (`useCursorParam`); there is no "previous page" (keyset cursors only go forward; browser back works). Audit filters (action, actor id, from/to dates) live in the URL; dates are local calendar days sent as ISO start/end of day. Changing filters drops the cursor.
 - T2.5: the audit log shows actor and target as short ids (full id on hover) and metadata as key/value pairs; the API returns no names. A successful deletion invalidates the users and audit queries and shows a success alert linking to the audit log.
 - T2.5: shared `DataTable`, `ConfirmDialog` (optional typed confirmation) and `EmptyState` added in `components/shared`; `formatDateTime`/`shortId` in `lib/utils/format.ts` (`en-GB`, local zone).
+- T2.6: backend typecheck/build failed because `getRequestContext(req: Request)` rejected handlers typed with parsed queries (`limit: number`); it now takes `Pick<Request, 'auth' | 'db'>`. The tests didn't catch it because vitest doesn't type-check.
+- T2.6: frontend got `@testing-library/react` and `jsdom` (approved list, as in admin). `vitest.config.mts` sets fixed `NEXT_PUBLIC_*` test values, so modules that import `config/env` load in tests. The settings privacy toggle is tested through `useSetPrivateEntries` (request body, optimistic update, rollback), not by rendering the section (that would need next-intl set up in tests).
+- T2.6: admin has no `@testing-library/jest-dom`, so DOM checks use plain properties (`toHaveProperty('disabled', …)`).
+- T2.6: browser checks not run (user's instruction); the M2 checklist is in the close-out message. `consent_audit_rls.test.sql` (pgTAP) was written but not run (no Docker).
 
 ## Follow-ups / tech debt
 
@@ -117,17 +121,15 @@ Status values: `pending` · `in progress` · `done` · `blocked`
   - Google sign-in (Supabase OAuth provider, callback through `/auth/callback`, button on login/register, admin unchanged)
   - redirect allow-list for production URLs; min password length 8 in hosted settings
 
+- Backend: Prettier reports existing files as unformatted ( `app.ts`, `env.ts`, users module, `database.ts`, `health.test.ts`); run `npm run format` in one chore commit.
 - Admin `currentUserSchema` doesn't have the T2.2 fields yet (`onboardingIntents`, `onboardingCompleted`, `needsConsent`); add them in T2.5 if admin needs them (extra fields are ignored by Zod).
 - `/urgent-help` and `/legal/*` pages linked from onboarding don't exist yet (T3.5 and a later legal task).
 - `onboarding` messages exist only in `en`; add `ur` and `ur-Latn` with the languages work.
 - `/settings` has no link from the app yet (navigation comes with the M3 shell); `/legal/privacy` doesn't exist yet.
 - `settings` messages exist only in `en`; add `ur` and `ur-Latn` with the languages work.
-- T2.6: unit tests for `features/onboarding/lib/onboarding.ts` (`onboardingModeFor`, `visibleConsents`, `consentDecisions`) and `privacyFormSchema`.
-- T2.6: backend test for the `email` field on `GET /admin/deletion-requests` (fake service client needs `auth.admin.getUserById`); admin tests for `ConfirmDialog` typed confirmation and `filtersFromParams`/`toApiFilters`.
 - Audit log: show actor/target names or emails instead of short ids once an admin users lookup exists.
-- T2.6: add tests for consent, onboarding (422 `CONSENT_REQUIRED`), deletion request and admin endpoints; `users.test.ts` and the fake Supabase builder were updated for the new DTO but not run.
 - Frontend `/legal/*` pages referenced by `consent_versions.document_path` don't exist yet; consent titles/summaries need translations (`ur`, `ur-Latn`), e.g. by key in i18n messages instead of the DB text.
-- Run `npx supabase test db` once Docker (local Supabase stack) is available; `supabase/tests/identity_rls.test.sql` has never run. Consider a CI job for pgTAP.
+- Run `npx supabase test db` once Docker (local Supabase stack) is available; `supabase/tests/identity_rls.test.sql` and `consent_audit_rls.test.sql` have never run. Consider a CI job for pgTAP.
 - Frontend: `/home` is listed as static (○) in the build; it is protected only by the proxy and client-side `useCurrentUser()`. Fine for a placeholder; real consumer pages must fetch per-request data inside Suspense.
 
 - Set `tailwindStylesheet` in frontend/admin Prettier config (the token stylesheet now exists: `src/styles/globals.css`), so class sorting knows custom tokens.
@@ -141,9 +143,9 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - `supabase/config.toml` (local stack) has a 6-character password minimum and no email confirmation; review in M1 together with the hosted Auth settings.
 - Admin: root `tsconfig.json` has no `paths`, so `shadcn add` writes to a literal `@/` folder; add `compilerOptions.paths` there (or move files after each add). It also adds the `cn` npm package, which must be removed.
 - Admin: `src/lib/utils/cn.ts`, `lib/api` and the ui components duplicate the frontend; keep both copies in sync until a shared package is worth it.
-- Backend: `tsconfig.json` includes only `src`, so `tests/` is not type-checked; add a `tsconfig` for tests (or include them with `noEmit` typecheck).
+- Backend: `tsconfig.json` includes only `src`, so `tests/` is not type-checked (frontend/admin tests are); add a `tsconfig` for tests (or include them with `noEmit` typecheck).
 - Admin: `currentUserSchema` is duplicated from the frontend; keep in sync.
-- Admin: production bundle main chunk is now ~743 kB (was ~508 kB) (Vite warns above 500 kB); split vendor chunks or lazy-load more when features land.
+- Admin: production bundle main chunk is now ~514 kB (was ~743 kB in M1) (Vite warns above 500 kB); split vendor chunks or lazy-load more when features land.
 - Admin: `lib/api/api-fetch.test.ts` duplicates the frontend test; keep in sync with the client.
 - Backend: `scripts/` is outside `tsconfig` (`rootDir: src`) and the `lint` script, so `grant-role.ts` is not type-checked or linted; cover it with the tests tsconfig follow-up.
 - Supabase Auth settings (hosted): add `http://localhost:3000/auth/callback` (and later prod URLs) to the redirect allow-list and set minimum password length to 8. Email confirmation is off for now (D-017).
@@ -163,6 +165,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-27: M2 closed (T2.6): backend (64 tests), frontend (58) and admin (34) pass typecheck, lint, tests and build; added consent/onboarding/deletion/admin/audit tests, consent and audit pgTAP, onboarding gating and privacy-toggle tests; fixed `getRequestContext` typing; pgTAP and browser checks left to the user.
 - 2026-11-27: T2.5 done: admin `/users` deletion requests with typed-email "process deletion" dialog, `/audit-log` with URL filters and cursor pagination, shared DataTable/ConfirmDialog/EmptyState, platform-admin nav entries; backend list now returns email.
 - 2026-11-26: T2.4 done: `/settings` with profile, language, privacy (private notes toggle, consent history) and account (sign out, deletion request dialog) sections; optimistic updates with rollback.
 - 2026-11-26: T2.3 done: `/onboarding` flow (about, language, intents, privacy; re-consent shows privacy only), onboarding gate in the `(consumer)` layout, `onboarding` messages.
