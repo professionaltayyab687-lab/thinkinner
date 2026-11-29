@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M3, App shell, landing & help (`milestones/M3-shell.md`)
-**Next task:** T3.3
+**Next task:** T3.4
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -24,7 +24,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 |---|---|---|
 | T3.1 | English only (replaced Urdu and Roman Urdu) | done |
 | T3.2 | Consumer app shell | done |
-| T3.3 | Home | pending |
+| T3.3 | Home | done |
 | T3.4 | Marketing pages | pending |
 | T3.5 | Urgent help page | pending |
 | T3.6 | QA: close M3 | pending |
@@ -117,6 +117,9 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T3.2: desktop top nav shows Home, Learn, Tools, Journey, Professionals, Bookings; Settings and Sign out are in the account menu; an "Urgent help" link is in the header on all sizes. Mobile: bottom nav (Home, Learn, Tools, Journey, More); "More" is a Dialog styled as a bottom sheet (Professionals, Bookings, Settings, Urgent help, Sign out).
 - T3.2: `components/ui/dropdown-menu.tsx` written by hand on `radix-ui` (no shadcn CLI run). Sign-out logic moved into `useSignOut()` (auth feature). Shell strings and placeholder copy live in a new `shell` namespace. `EmptyState` added in `components/shared`.
 - T3.1 (D-019): older assumptions above that mention the language step, Urdu fonts or `ur`/`ur-Latn` (T0.2, T0.5, T1.1, T2.3, T2.4) describe history, not the current code. Professionals' spoken `languages` (M6) are unaffected.
+- T3.3: `/home` is a server component (`features/home/HomeView`) fed by `getServerCurrentUser()` inside the consumer layout's `<Suspense>` (same cached call as `OnboardingGate`), so it renders per request.
+- T3.3: `nextAction({ intents })` picks by fixed priority: learn → practise → manage_stress → understand_feelings → find_professional → exploring; no intents gives "explore". Tools for practise/manage_stress, Learn otherwise; `find_professional` points to Learn until the directory (M6). Each suggestion has its own copy in the `home` namespace.
+- T3.3: the check-in entry is a non-interactive card ("coming soon") until M5 adds `/check-in`. The urgent help link uses `URGENT_HELP_PATH` directly; T3.5 swaps in `UrgentHelpLink`.
 
 ## Follow-ups / tech debt
 
@@ -153,6 +156,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - Admin: `lib/api/api-fetch.test.ts` duplicates the frontend test; keep in sync with the client.
 - Backend: `scripts/` is outside `tsconfig` (`rootDir: src`) and the `lint` script, so `grant-role.ts` is not type-checked or linted; cover it with the tests tsconfig follow-up.
 - Supabase Auth settings (hosted): add `http://localhost:3000/auth/callback` (and later prod URLs) to the redirect allow-list and set minimum password length to 8. Email confirmation is off for now (D-017).
+- T3.3: `CurrentUserGreeting`, `SignOutButton` (if unused elsewhere) and `auth.greeting` messages are no longer used by home; remove them.
+- `URGENT_HELP_PATH` is `/urgent-help` but T3.5 specifies `/help`; align the constant (and onboarding links) in T3.5.
 
 ## Waiting on the founder
 
@@ -169,6 +174,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-29: T3.3 done: home with greeting, one intent-based next action (`features/home/lib/next-action.ts`), check-in entry card and urgent help link.
 - 2026-11-29: T3.2 done: consumer shell (header with wordmark, urgent help link and account menu; desktop top nav; mobile bottom nav with More sheet; skip link), placeholder pages for Learn, Tools, Journey, Professionals, Bookings with empty states.
 - 2026-11-29: D-020: migration `drop_preferred_locale` drops `profiles.preferred_locale`; pushed to the dev project, types regenerated.
 - 2026-11-29: D-019 English only: removed Urdu/Roman Urdu messages, locale switching, RTL and Urdu fonts (frontend, admin), the onboarding language step and settings Language section, and `preferredLocale` from the API; docs (decisions, architecture, design system, M1–M4, product) updated. DB column kept.

@@ -1,14 +1,16 @@
-import { Container } from '@/components/layout/container';
-import { CurrentUserGreeting, SignOutButton } from '@/features/auth';
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
-/** Placeholder protected page until the home screen lands (M3). */
-export default function HomePage() {
-  return (
-    <div className="flex flex-1 py-12 lg:py-16">
-      <Container className="flex flex-col items-start gap-6">
-        <CurrentUserGreeting />
-        <SignOutButton />
-      </Container>
-    </div>
-  );
+import { getServerCurrentUser } from '@/features/auth/server';
+import { HomeView } from '@/features/home';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('home.meta');
+  return { title: t('title') };
+}
+
+/** Rendered inside the consumer layout's `<Suspense>`; the user call is shared with `OnboardingGate`. */
+export default async function HomePage() {
+  const user = await getServerCurrentUser();
+  return <HomeView user={user} />;
 }

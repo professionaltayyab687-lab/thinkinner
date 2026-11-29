@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "title": "Home"
+  },
+  "greeting": {
+    "named": "Welcome, {name}.",
+    "anonymous": "Welcome.",
+    "description": "Start with what feels useful today."
+  },
+  "nextAction": {
+    "label": "Suggested next step",
+    "startLearning": {
+      "title": "Start with a short lesson",
+      "description": "You said you'd like to learn. Lessons are short and you can go at your own pace.",
+      "cta": "Go to Learn"
+    },
+    "understandFeelings": {
+      "title": "Learn about thoughts and feelings",
+      "description": "A few short lessons can help put words to what you notice in yourself.",
+      "cta": "Go to Learn"
+    },
+    "tryPractice": {
+      "title": "Try a guided exercise",
+      "description": "You said you'd like to practise. Try one small step. You can stop whenever you need.",
+      "cta": "Go to Tools"
+    },
+    "easeStress": {
+      "title": "Try a calming exercise",
+      "description": "Breathing and grounding exercises take a few minutes and you can stop whenever you need.",
+      "cta": "Go to Tools"
+    },
+    "beforeProfessional": {
+      "title": "Learn what kind of support fits you",
+      "description": "Our directory of verified professionals is on its way. Meanwhile, short lessons explain the different kinds of support.",
+      "cta": "Go to Learn"
+    },
+    "explore": {
+      "title": "Have a look around",
+      "description": "Short lessons are a gentle place to begin. Take whatever feels useful.",
+      "cta": "Go to Learn"
+    }
+  },
+  "checkIn": {
+    "title": "How has today been for you?",
+    "description": "Quick check-ins are coming soon. You'll be able to note how you're doing in under a minute."
+  },
+  "urgentHelp": {
+    "text": "Need help right now?",
+    "link": "See urgent help"
+  }
+}
