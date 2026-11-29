@@ -8,12 +8,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_SIGNED_IN_PATH } from '@/config/routes';
-import type { OnboardingIntent, ProfileLocale } from '@/constants/profile';
+import type { OnboardingIntent } from '@/constants/profile';
 import type { CurrentUser } from '@/features/auth';
 import { useFinishOnboarding } from '@/features/onboarding/api/onboarding';
 import { AboutStep } from '@/features/onboarding/components/about-step';
 import { IntentsStep } from '@/features/onboarding/components/intents-step';
-import { LanguageStep } from '@/features/onboarding/components/language-step';
 import { OnboardingProgress } from '@/features/onboarding/components/onboarding-progress';
 import { PrivacyStep } from '@/features/onboarding/components/privacy-step';
 import { consentDecisions, stepsFor, visibleConsents } from '@/features/onboarding/lib/onboarding';
@@ -22,7 +21,6 @@ import type {
   OnboardingMode,
   PrivacyValues,
 } from '@/features/onboarding/types';
-import { useChangeLocale } from '@/hooks/use-change-locale';
 import { isApiError } from '@/lib/api';
 
 type OnboardingFlowProps = {
@@ -35,11 +33,9 @@ export function OnboardingFlow({ mode, user, versions }: OnboardingFlowProps) {
   const t = useTranslations('onboarding');
   const router = useRouter();
   const finish = useFinishOnboarding();
-  const changeLocale = useChangeLocale();
   const steps = stepsFor(mode);
 
   const [stepIndex, setStepIndex] = useState(0);
-  const [locale, setLocale] = useState<ProfileLocale>(user.preferredLocale);
   const [intents, setIntents] = useState<OnboardingIntent[]>(user.onboardingIntents);
 
   // Move focus to the new step's heading so screen readers announce it.
@@ -62,7 +58,7 @@ export function OnboardingFlow({ mode, user, versions }: OnboardingFlowProps) {
     finish.mutate(
       {
         consents: consentDecisions(consents, values),
-        answers: mode === 'full' ? { intents, preferredLocale: locale } : undefined,
+        answers: mode === 'full' ? { intents } : undefined,
       },
       { onSuccess: () => router.replace(DEFAULT_SIGNED_IN_PATH) },
     );
@@ -85,7 +81,7 @@ export function OnboardingFlow({ mode, user, versions }: OnboardingFlowProps) {
         <div className="flex items-center gap-3">
           {stepIndex > 0 ? (
             <Button variant="ghost" size="icon" onClick={back} aria-label={t('back')}>
-              <ArrowLeftIcon aria-hidden="true" className="rtl:rotate-180" />
+              <ArrowLeftIcon aria-hidden="true" />
             </Button>
           ) : null}
           <OnboardingProgress current={stepIndex + 1} total={steps.length} />
@@ -104,18 +100,6 @@ export function OnboardingFlow({ mode, user, versions }: OnboardingFlowProps) {
       </header>
 
       {step === 'about' ? <AboutStep onNext={next} /> : null}
-      {step === 'language' ? (
-        <LanguageStep
-          value={locale}
-          onChange={(value) => {
-            setLocale(value);
-            changeLocale.change(value);
-          }}
-          onNext={next}
-          pending={changeLocale.isPending}
-          error={changeLocale.isError}
-        />
-      ) : null}
       {step === 'intents' ? (
         <IntentsStep
           value={intents}

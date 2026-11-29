@@ -4,14 +4,14 @@ We build in increments. Each increment ends with a working, demoable product tha
 
 ## Increment 1: core consumer journey (current)
 
-**Goal:** a real person can sign up, set privacy and language, learn, practise, check in, see their journey, find a verified (demo) professional and send a booking request. Admins can manage content and verify professionals.
+**Goal:** a real person can sign up, set privacy, learn, practise, check in, see their journey, find a verified (demo) professional and send a booking request. Admins can manage content and verify professionals.
 
 | Milestone | Delivers |
 |---|---|
 | M0 | Tooling, design tokens, backend/frontend/admin foundations, Supabase baseline |
 | M1 | Accounts, login, roles, protected routes in all three apps |
 | M2 | Onboarding, versioned consent, settings, account deletion request, audit log |
-| M3 | App shell and navigation, landing page, English/Urdu/Roman Urdu, urgent help page |
+| M3 | App shell and navigation, landing page, urgent help page (English only) |
 | M4 | Lessons and self-help exercises, progress, admin content workflow |
 | M5 | Check-ins and My Journey |
 | M6 | Professional profiles and verification, directory, booking requests, professional portal |
@@ -21,7 +21,7 @@ We build in increments. Each increment ends with a working, demoable product tha
 | Feature | Why it waits | Unblocked by |
 |---|---|---|
 | AI guide | Needs safety design, provider and budget | Founder: provider + budget; clinical review of crisis wording |
-| Screening questionnaires (PHQ-9, GAD-7) | Need clinical approval and validated Urdu wording | Named clinical advisor |
+| Screening questionnaires (PHQ-9, GAD-7) | Need clinical approval and validated wording | Named clinical advisor |
 | Community | Unsafe without moderators | Named moderation owner and rules |
 | Payments, commission, premium tier | Provider and legal review | Founder: payment provider, terms |
 | Video or audio sessions | Provider, consent and safety process | Founder: provider choice |

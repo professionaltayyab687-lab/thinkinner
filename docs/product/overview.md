@@ -32,7 +32,7 @@ A user can hold more than one role.
 ## Core journey (Increment 1)
 
 1. Land on the site and understand what ThinkInner is and isn't.
-2. Register, choose a language, say what brings them here, accept privacy terms.
+2. Register, say what brings them here, accept privacy terms.
 3. Home shows **one** useful next action, not a dashboard full of cards.
 4. Learn (short lessons by topic) and practise (breathing, grounding, reflection, thought record).
 5. Check in on how they're doing. Saving private notes is opt-in.
@@ -46,7 +46,7 @@ A user can hold more than one role.
 - Short, focused flows. No infinite feeds, no streaks, no guilt.
 - Privacy is visible: users see and control what is stored.
 - Honest boundaries: never claim diagnosis, treatment, outcomes or round-the-clock monitoring.
-- Culturally natural: English, Urdu and Roman Urdu as real options, not an afterthought.
+- Culturally natural: plain Pakistani conversational English (English only, `decisions.md` D-019).
 - One dominant action per screen.
 
 ## Must never become

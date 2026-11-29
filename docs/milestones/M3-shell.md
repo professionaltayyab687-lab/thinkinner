@@ -1,21 +1,21 @@
-# M3: App shell, landing, languages & help
+# M3: App shell, landing & help
 
-**Goal:** the product feels like a real product: navigation, a home screen, a public landing site, three languages with correct RTL, and an always-available urgent help page.
+**Goal:** the product feels like a real product: navigation, a home screen, a public landing site and an always-available urgent help page.
 
 ---
 
-### T3.1: Languages: Urdu and Roman Urdu
+### T3.1: English only (replaces "Languages: Urdu and Roman Urdu")
 
-**Apps:** frontend · **Read first:** `engineering/architecture.md` (Languages), `decisions.md` (D-007, D-009), `design/design-system.md` (Typography)
+**Apps:** frontend, backend, admin · **Read first:** `decisions.md` (D-019)
+
+The Urdu and Roman Urdu work was built (commit `908040d`) and then removed when the platform became English only (D-019).
 
 **Do:**
-- Add `ur` and `ur-Latn` message files for every namespace. Write natural drafts (conversational, not formal or literal). List every translated namespace in `src/i18n/translation-status.md` as `draft, needs native review`.
-- Locale resolution: profile preference (signed in) → `locale` cookie → `en`. Set `<html lang dir>`; `dir="rtl"` only for `ur`.
-- Load the Urdu fonts with `next/font/google` only when the locale is `ur`.
-- `LanguageSwitcher` component (English / اردو / Roman Urdu, each label in its own language). It saves to the profile when signed in, otherwise to the cookie.
-- RTL: use logical CSS properties (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`) everywhere; mirror directional icons (arrows, chevrons) in RTL.
+- Remove the `ur` and `ur-Latn` messages, locale resolution, language switcher, RTL support and Urdu fonts. Keep next-intl with `en` messages only.
+- Remove the onboarding language step and the settings Language section.
+- Remove `preferredLocale` from the API, the frontend and the admin schemas; leave the database column alone.
 
-**Done when:** switching language changes all UI text and direction without a reload loop.
+**Done when:** no screen offers or mentions another language.
 
 ---
 
@@ -24,7 +24,7 @@
 **Apps:** frontend · **Read first:** `design/design-system.md` (Navigation)
 
 **Do:**
-- `(consumer)` layout: mobile bottom navigation (Home, Learn, Tools, Journey, More) and desktop top navigation. "More" opens a sheet with Professionals, Bookings, Settings, Urgent help, Language and Sign out.
+- `(consumer)` layout: mobile bottom navigation (Home, Learn, Tools, Journey, More) and desktop top navigation. "More" opens a sheet with Professionals, Bookings, Settings, Urgent help and Sign out.
 - Header with the wordmark and account menu. Skip-to-content link.
 - Placeholder pages for routes built later (Learn, Tools, Journey, Professionals, Bookings), each with an honest empty state.
 
@@ -51,10 +51,10 @@
 **Do:**
 - `/` landing: restrained hero with one value proposition and a primary CTA; "How it works" (3 steps); what ThinkInner is and isn't; privacy promise in plain words; "Verified professionals" teaser; final CTA.
 - `/about`; `/privacy` and `/terms` as clearly marked drafts ("Draft: pending legal review") rendered from markdown files in `src/content/legal/`.
-- Public header and footer (links: About, Privacy, Terms, Urgent help, language switcher).
+- Public header and footer (links: About, Privacy, Terms, Urgent help).
 - Metadata (title, description, Open Graph) via the Next.js metadata API. Browser titles must never reveal wellbeing content.
 
-**Done when:** the landing page reads well at 360px and desktop, in all three languages.
+**Done when:** the landing page reads well at 360px and desktop.
 
 ---
 
@@ -76,10 +76,9 @@
 Run `/close-milestone`.
 
 **QA, tests to write:**
-- frontend: locale resolution function; `next-action` function; urgent help filters out unverified entries; LanguageSwitcher sets `dir` correctly
+- frontend: `next-action` function; urgent help filters out unverified entries
 - e2e: signed-out landing → help page; signed-in navigation through every tab on a mobile viewport.
 
 **Milestone acceptance:**
 - No horizontal scrolling at 360px, 768px or desktop on any page.
-- Urdu renders right-to-left with Urdu fonts; Roman Urdu stays left-to-right with Inter.
 - Keyboard-only navigation reaches every nav item, with a visible focus ring.

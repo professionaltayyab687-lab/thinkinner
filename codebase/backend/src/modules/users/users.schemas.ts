@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { LOCALES } from '../../shared/constants/locales.js';
 import { ONBOARDING_INTENTS } from '../../shared/constants/onboarding-intents.js';
 import { ROLES } from '../../shared/constants/roles.js';
 import { paginationQueryShape } from '../../shared/validation/pagination.js';
@@ -8,7 +7,6 @@ export const updateMeBodySchema = z
   .object({
     // null clears the name; limits match the `profiles.display_name` check.
     displayName: z.string().trim().min(1).max(80).nullable().optional(),
-    preferredLocale: z.enum(LOCALES).optional(),
   })
   .refine((body) => Object.values(body).some((value) => value !== undefined), {
     message: 'Send at least one field to update',
@@ -22,7 +20,6 @@ export const onboardingBodySchema = z.object({
     .array(z.enum(ONBOARDING_INTENTS))
     .max(ONBOARDING_INTENTS.length * 2)
     .transform((intents) => [...new Set(intents)]),
-  preferredLocale: z.enum(LOCALES),
 });
 
 export type OnboardingBody = z.infer<typeof onboardingBodySchema>;
@@ -39,7 +36,6 @@ export type UserIdParams = z.infer<typeof userIdParamsSchema>;
 export const meDtoSchema = z.object({
   id: z.uuid(),
   displayName: z.string().nullable(),
-  preferredLocale: z.enum(LOCALES),
   savePrivateEntries: z.boolean(),
   onboardingIntents: z.array(z.enum(ONBOARDING_INTENTS)),
   onboardingCompletedAt: z.string().nullable(),

@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
 import { Container } from '@/components/layout/container';
-import { LanguageSwitcher } from '@/components/shared/language-switcher';
 import { Button } from '@/components/ui/button';
 
 export default async function HomePage() {
@@ -18,7 +17,6 @@ export default async function HomePage() {
         <Button asChild>
           <Link href="/register">{t('hero.getStarted')}</Link>
         </Button>
-        <LanguageSwitcher />
       </Container>
     </main>
   );

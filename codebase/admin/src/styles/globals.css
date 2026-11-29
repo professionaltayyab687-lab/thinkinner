@@ -46,8 +46,6 @@
 
   /* typography */
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-urdu: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;  /* Urdu reading content */
-  --font-urdu-ui: "Noto Naskh Arabic", system-ui, serif;          /* Urdu controls, nav, buttons */
 
   /* type scale: mobile default, -desktop variants from lg: */
   --text-display: 2.25rem;         --text-display--line-height: 2.75rem;
@@ -91,8 +89,6 @@
   html { @apply bg-background text-foreground font-sans antialiased; }
   h1, h2, h3, h4 { @apply text-heading; }
   :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
-  [lang="ur"] { font-family: var(--font-urdu); }
-  [lang="ur"] :is(button, input, select, nav, label) { font-family: var(--font-urdu-ui); }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   }

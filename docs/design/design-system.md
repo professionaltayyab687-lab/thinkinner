@@ -60,8 +60,6 @@ Token names follow shadcn/ui conventions (`primary`, `muted`, `border`...) so sh
 
   /* typography */
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-urdu: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;  /* Urdu reading content */
-  --font-urdu-ui: "Noto Naskh Arabic", system-ui, serif;          /* Urdu controls, nav, buttons */
 
   /* type scale: mobile default, -desktop variants from lg: */
   --text-display: 2.25rem;         --text-display--line-height: 2.75rem;
@@ -105,15 +103,13 @@ Token names follow shadcn/ui conventions (`primary`, `muted`, `border`...) so sh
   html { @apply bg-background text-foreground font-sans antialiased; }
   h1, h2, h3, h4 { @apply text-heading; }
   :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
-  [lang="ur"] { font-family: var(--font-urdu); }
-  [lang="ur"] :is(button, input, select, nav, label) { font-family: var(--font-urdu-ui); }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   }
 }
 ```
 
-The admin app uses the same file. Its Inter font comes from `@fontsource-variable/inter`, so set `--font-inter: "Inter Variable"` in admin's `:root`. The frontend loads Inter with `next/font` (variable `--font-inter`) and Urdu fonts with `next/font/google` (`Noto_Nastaliq_Urdu`, `Noto_Naskh_Arabic`), loaded only when the locale is `ur`.
+The admin app uses the same file. Its Inter font comes from `@fontsource-variable/inter`, so set `--font-inter: "Inter Variable"` in admin's `:root`. The frontend loads Inter with `next/font` (variable `--font-inter`).
 
 ## Colour rules
 
@@ -124,12 +120,11 @@ The admin app uses the same file. Its Inter font comes from `@fontsource-variabl
 
 ## Typography
 
-- Inter for English and Roman Urdu. Urdu script uses Nastaliq for reading and Naskh for UI controls (`decisions.md` D-009).
+- Inter for all text. The platform is English only (`decisions.md` D-019).
 - Use the scale above: `text-h1 lg:text-h1-desktop`. Body copy is never smaller than `text-body-sm` for essential content.
 - Sentence case for headings and buttons. All caps only for tiny overlines.
 - Long-form reading content uses `max-w-reading` (720px).
 - Use tabular numerals (`tabular-nums`) for prices, dates and counts.
-- Urdu needs taller line-height: add `leading-loose` on Urdu content blocks.
 
 ## Spacing and layout
 

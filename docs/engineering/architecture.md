@@ -67,9 +67,8 @@ A module may call another module's **service**, never its repository. Avoid circ
 
 ## Languages
 
-- Locales: `en` (default), `ur` (Urdu script, RTL), `ur-Latn` (Roman Urdu, LTR).
-- Increment 1 has no locale in the URL. The locale comes from the user's saved preference when signed in, otherwise a cookie, otherwise `en`. See `decisions.md` D-007.
-- `<html lang dir>` is set from the locale; `dir="rtl"` only for `ur`.
+- English only (`decisions.md` D-019). `<html lang="en">`, left to right.
+- The frontend keeps next-intl with `en` messages only, so user-facing strings live in `src/i18n/messages/en/*.json`. No locale routing, cookie, switcher or translated content.
 
 ## Environments
 

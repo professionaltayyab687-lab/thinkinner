@@ -1,4 +1,3 @@
-import type { Locale } from '../../shared/constants/locales.js';
 import type { OnboardingIntent } from '../../shared/constants/onboarding-intents.js';
 import type { Role } from '../../shared/constants/roles.js';
 import type { ConsentKey } from '../consent/index.js';
@@ -6,7 +5,6 @@ import type { ConsentKey } from '../consent/index.js';
 export type Profile = {
   id: string;
   displayName: string | null;
-  preferredLocale: Locale;
   savePrivateEntries: boolean;
   onboardingIntents: OnboardingIntent[];
   onboardingCompletedAt: string | null;
@@ -16,9 +14,9 @@ export type Profile = {
 };
 
 /** `savePrivateEntries` changes only through the `private_entries_storage` consent. */
-export type ProfileUpdate = Partial<Pick<Profile, 'displayName' | 'preferredLocale'>>;
+export type ProfileUpdate = Partial<Pick<Profile, 'displayName'>>;
 
-export type OnboardingInput = { intents: OnboardingIntent[]; preferredLocale: Locale };
+export type OnboardingInput = { intents: OnboardingIntent[] };
 
 export type Me = Profile & {
   roles: Role[];

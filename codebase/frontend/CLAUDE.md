@@ -63,8 +63,7 @@ react-hook-form + `zodResolver`. The schema lives in the feature's `schemas.ts`.
 
 - Every user-facing string goes through next-intl: `useTranslations('learn')` / `getTranslations('learn')`.
 - One namespace per feature, plus `common`. Keys are camelCase and describe meaning (`emptyState.title`), not position.
-- Add every new key to all three locales (`en`, `ur`, `ur-Latn`). Mark non-English additions in `src/i18n/translation-status.md`.
-- Use logical spacing (`ms-`, `pe-`, `start-`) so RTL works.
+- The platform is English-only (`decisions.md` D-019): messages live in `src/i18n/messages/en/<namespace>.json`. No other locales, no RTL, no language switcher.
 
 ## Styling
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ONBOARDING_INTENTS, PROFILE_LOCALES } from '@/constants/profile';
+import { ONBOARDING_INTENTS } from '@/constants/profile';
 
 // Error messages are i18n keys under `auth.validation`.
 const email = z.string().trim().min(1, 'emailRequired').pipe(z.email('emailInvalid'));
@@ -39,7 +39,6 @@ const ROLES = ['consumer', 'professional', 'institution_admin', 'moderator', 'pl
 export const currentUserSchema = z.object({
   id: z.uuid(),
   displayName: z.string().nullable(),
-  preferredLocale: z.enum(PROFILE_LOCALES),
   savePrivateEntries: z.boolean(),
   onboardingIntents: z.array(z.enum(ONBOARDING_INTENTS)),
   onboardingCompletedAt: z.string().nullable(),

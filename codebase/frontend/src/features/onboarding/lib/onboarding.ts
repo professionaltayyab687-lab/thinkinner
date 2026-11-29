@@ -6,7 +6,7 @@ import type {
   PrivacyValues,
 } from '@/features/onboarding/types';
 
-const FULL_STEPS: readonly OnboardingStep[] = ['about', 'language', 'intents', 'privacy'];
+const FULL_STEPS: readonly OnboardingStep[] = ['about', 'intents', 'privacy'];
 const RECONSENT_STEPS: readonly OnboardingStep[] = ['privacy'];
 
 export function stepsFor(mode: OnboardingMode): readonly OnboardingStep[] {

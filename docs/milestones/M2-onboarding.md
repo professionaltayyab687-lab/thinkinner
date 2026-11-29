@@ -1,6 +1,6 @@
 # M2: Onboarding, consent & settings
 
-**Goal:** first-time users understand what ThinkInner is, choose a language, say what brings them here, and give versioned consent. They can manage preferences and privacy and request account deletion. Admin actions are audited.
+**Goal:** first-time users understand what ThinkInner is, say what brings them here, and give versioned consent. They can manage preferences and privacy and request account deletion. Admin actions are audited.
 
 ---
 
@@ -28,7 +28,7 @@
 **Do:**
 - `modules/audit`: `recordAudit({ actorId, action, targetType, targetId, metadata })` service; `GET /admin/audit-logs` (filters: action, actor, date range; cursor pagination).
 - `modules/consent`: `GET /consent/versions` (latest version per key), `GET /me/consents` (current state + history), `POST /me/consents` (`{ key, version, granted }`; rejects outdated versions). Accepting or withdrawing `private_entries_storage` also updates `profiles.save_private_entries`.
-- `modules/users`: `POST /users/me/onboarding` (`intents`, `preferredLocale`; requires current required consents, otherwise 422 `CONSENT_REQUIRED`); `GET /users/me` adds `needsConsent: string[]` and `onboardingCompleted`.
+- `modules/users`: `POST /users/me/onboarding` (`intents`; `preferredLocale` removed by D-019; requires current required consents, otherwise 422 `CONSENT_REQUIRED`); `GET /users/me` adds `needsConsent: string[]` and `onboardingCompleted`.
 - `POST /users/me/deletion-request` (audited). Admin: `GET /admin/deletion-requests`, `POST /admin/users/:id/delete` (service client `auth.admin.deleteUser`, audited, `platform_admin` only).
 
 **Done when:** endpoints exist; every admin action writes an audit entry.
@@ -42,9 +42,8 @@
 **Do:**
 - `/onboarding`, one step per screen with a progress indicator and back button:
   1. What ThinkInner is and isn't (plain words, a link to urgent help)
-  2. Language
-  3. What brings you here (multi-select, skippable)
-  4. Privacy: required terms and privacy (with links), optional "save my private notes", each with a one-line explanation of why.
+  2. What brings you here (multi-select, skippable)
+  3. Privacy: required terms and privacy (with links), optional "save my private notes", each with a one-line explanation of why.
 - The `(consumer)` layout redirects to `/onboarding` while onboarding isn't complete or `needsConsent` isn't empty (re-consent shows only the privacy step).
 - On finish, go to `/home` (a placeholder until M3).
 
@@ -57,7 +56,7 @@
 **Apps:** frontend · **Read first:** `product/safety-and-content.md` (Privacy behaviour)
 
 **Do:**
-- `/settings` with sections: Profile (display name), Language, Privacy (toggle "save my private notes", with what turning it off means; consent history list; link to the privacy page), Account (sign out; request deletion with a confirmation dialog explaining what happens next).
+- `/settings` with sections: Profile (display name), Privacy (toggle "save my private notes", with what turning it off means; consent history list; link to the privacy page), Account (sign out; request deletion with a confirmation dialog explaining what happens next).
 - Optimistic updates via TanStack Query, with error rollback.
 
 **Done when:** all settings save, and deletion requests show a clear "request received" state.

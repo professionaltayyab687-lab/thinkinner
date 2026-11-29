@@ -48,7 +48,7 @@ describe('onboardingModeFor', () => {
 
 describe('stepsFor', () => {
   it('has four steps for full onboarding and only privacy for re-consent', () => {
-    expect(stepsFor('full')).toEqual(['about', 'language', 'intents', 'privacy']);
+    expect(stepsFor('full')).toEqual(['about', 'intents', 'privacy']);
     expect(stepsFor('reconsent')).toEqual(['privacy']);
   });
 });

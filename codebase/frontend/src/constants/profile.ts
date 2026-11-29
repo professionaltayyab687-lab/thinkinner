@@ -1,7 +1,3 @@
-/** Locales of `profiles.preferred_locale` (API `LOCALES`); also the UI locales (`i18n/config.ts`). */
-export const PROFILE_LOCALES = ['en', 'ur', 'ur-Latn'] as const;
-export type ProfileLocale = (typeof PROFILE_LOCALES)[number];
-
 /** Values of `profiles.onboarding_intents` (API `ONBOARDING_INTENTS`). */
 export const ONBOARDING_INTENTS = [
   'understand_feelings',

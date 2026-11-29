@@ -57,7 +57,7 @@ Error:
 ## Pagination, filtering, sorting
 
 - Cursor pagination: `?limit=20&cursor=<opaque>`. Default limit 20, maximum 100.
-- Filters are plain query params: `?topic=stress&language=ur`. Validate them with a Zod schema.
+- Filters are plain query params: `?topic=stress&type=breathing`. Validate them with a Zod schema.
 - Sorting: `?sort=createdAt` or `?sort=-createdAt` for descending, only on allowed fields.
 
 ## Validation

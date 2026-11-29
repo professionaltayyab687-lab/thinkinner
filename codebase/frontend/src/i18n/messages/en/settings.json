@@ -3,7 +3,7 @@
     "title": "Settings"
   },
   "title": "Settings",
-  "description": "Manage your profile, language, privacy and account.",
+  "description": "Manage your profile, privacy and account.",
   "save": "Save",
   "retry": "Try again",
   "profile": {
@@ -14,15 +14,6 @@
     "saved": "Your name is saved.",
     "errors": {
       "tooLong": "Please use 80 characters or fewer."
-    }
-  },
-  "language": {
-    "title": "Language",
-    "description": "Changes are saved straight away.",
-    "options": {
-      "en": "English",
-      "ur": "اردو",
-      "ur-Latn": "Roman Urdu"
     }
   },
   "privacy": {

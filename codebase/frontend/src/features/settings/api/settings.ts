@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
-import type { ProfileLocale } from '@/constants/profile';
 import { authKeys, currentUserSchema, type CurrentUser } from '@/features/auth';
 import { consentOverviewSchema } from '@/features/settings/schemas';
 import type { ConsentOverview } from '@/features/settings/types';
@@ -30,7 +29,7 @@ async function patchCachedUser(
   return previous;
 }
 
-export type UpdateProfileInput = { displayName?: string | null; preferredLocale?: ProfileLocale };
+export type UpdateProfileInput = { displayName?: string | null };
 
 /** `PATCH /users/me`, applied optimistically and rolled back on error. */
 export function useUpdateProfile() {

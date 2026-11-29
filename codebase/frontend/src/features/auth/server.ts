@@ -7,8 +7,8 @@ import type { CurrentUser } from '@/features/auth/types';
 import { serverApiFetch } from '@/lib/api/server';
 
 /**
- * `GET /users/me` for this request, deduplicated with React `cache` (the locale resolver and the
- * onboarding gate both need it). Throws `ApiError` like `serverApiFetch`.
+ * `GET /users/me` for this request, deduplicated with React `cache`, so several server
+ * components in one request make a single call. Throws `ApiError` like `serverApiFetch`.
  */
 export const getServerCurrentUser = cache(
   (): Promise<CurrentUser> => serverApiFetch('/users/me', { schema: currentUserSchema }),

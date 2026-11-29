@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { serviceClient, type UserScopedClient } from '../../integrations/supabase/index.js';
-import { LOCALES } from '../../shared/constants/locales.js';
 import { ONBOARDING_INTENTS } from '../../shared/constants/onboarding-intents.js';
 import type { Role } from '../../shared/constants/roles.js';
 import { InternalError, NotFoundError } from '../../shared/errors/app-error.js';
@@ -12,12 +11,11 @@ import type { DeletionRequest, OnboardingInput, Profile, ProfileUpdate } from '.
 type ProfileUpdateRow = Database['public']['Tables']['profiles']['Update'];
 
 const PROFILE_COLUMNS =
-  'id, display_name, preferred_locale, save_private_entries, onboarding_intents, onboarding_completed_at, deletion_requested_at, created_at, updated_at';
+  'id, display_name, save_private_entries, onboarding_intents, onboarding_completed_at, deletion_requested_at, created_at, updated_at';
 
 const profileRowSchema = z.object({
   id: z.string(),
   display_name: z.string().nullable(),
-  preferred_locale: z.enum(LOCALES),
   save_private_entries: z.boolean(),
   onboarding_intents: z.array(z.enum(ONBOARDING_INTENTS)),
   onboarding_completed_at: z.string().nullable(),
@@ -31,7 +29,6 @@ function toProfile(row: unknown): Profile {
   return {
     id: r.id,
     displayName: r.display_name,
-    preferredLocale: r.preferred_locale,
     savePrivateEntries: r.save_private_entries,
     onboardingIntents: r.onboarding_intents,
     onboardingCompletedAt: r.onboarding_completed_at,
@@ -92,7 +89,6 @@ export async function updateProfile(
   // Only the listed fields are mapped; anything else never reaches the database.
   const row: ProfileUpdateRow = {};
   if (update.displayName !== undefined) row.display_name = update.displayName;
-  if (update.preferredLocale !== undefined) row.preferred_locale = update.preferredLocale;
   return writeProfile(db, userId, row);
 }
 
@@ -103,7 +99,6 @@ export async function saveOnboarding(
 ): Promise<Profile> {
   return writeProfile(db, userId, {
     onboarding_intents: input.intents,
-    preferred_locale: input.preferredLocale,
     onboarding_completed_at: input.completedAt,
   });
 }

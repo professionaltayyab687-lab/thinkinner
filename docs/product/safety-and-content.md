@@ -26,7 +26,7 @@ These rules apply to every user-facing string, page and feature. They aren't opt
 
 ## Voice
 
-Warm, plain, calm and respectful. Pakistani conversational English; Urdu and Roman Urdu that sound natural, not formal or machine-translated. Direct without being harsh. Use British English spelling in UI copy (e.g. "programme", "practise" as a verb).
+Warm, plain, calm and respectful. Pakistani conversational English (the platform is English only). Direct without being harsh. Use British English spelling in UI copy (e.g. "programme", "practise" as a verb).
 
 Do not assume religion, gender roles, family support or a particular background.
 

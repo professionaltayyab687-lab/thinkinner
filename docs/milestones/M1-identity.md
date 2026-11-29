@@ -10,7 +10,7 @@
 
 **Do:**
 - Migration `identity`:
-  - `profiles`: `id` (pk, references `auth.users` on delete cascade), `display_name`, `preferred_locale` (`en` | `ur` | `ur-Latn`, default `en`), `save_private_entries` (bool, default false), `onboarding_completed_at`, `deletion_requested_at`, timestamps.
+  - `profiles`: `id` (pk, references `auth.users` on delete cascade), `display_name`, `preferred_locale` (`en` | `ur` | `ur-Latn`, default `en`; unused since D-019), `save_private_entries` (bool, default false), `onboarding_completed_at`, `deletion_requested_at`, timestamps.
   - `user_roles`: `user_id`, `role` (`consumer` | `professional` | `institution_admin` | `moderator` | `platform_admin`), `granted_by`, `created_at`; primary key (`user_id`, `role`).
   - `public.has_role(role text) returns boolean`: security definer, `set search_path = ''`, reads `user_roles` for `auth.uid()`.
   - Trigger on `auth.users` insert: creates the profile (display name from signup metadata if present) and grants `consumer`.
@@ -27,7 +27,7 @@
 
 **Do:**
 - `modules/auth`: `authenticate` middleware (Bearer token → `supabase.auth.getClaims` → `req.auth = { userId, roles, accessToken }`; 401 on failure), `optionalAuth`, `requireRole(...roles)` (403). Add Express `Request` type augmentation in `src/shared/types`. Each request gets a user-scoped Supabase client (`req.db`).
-- `modules/users`: `GET /users/me` (profile + roles), `PATCH /users/me` (`displayName`, `preferredLocale`, `savePrivateEntries`).
+- `modules/users`: `GET /users/me` (profile + roles), `PATCH /users/me` (`displayName`, `savePrivateEntries`; `preferredLocale` removed by D-019).
 - `scripts/grant-role.ts` + npm script `grant-role -- <email> <role>` using the service client, so the user can create the first `platform_admin`.
 - Mount routes in `src/routes/index.ts`, separating public and authenticated routers.
 

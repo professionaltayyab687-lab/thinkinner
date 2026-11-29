@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCurrentUser } from '@/features/auth';
 import { AccountSection } from '@/features/settings/components/account-section';
-import { LanguageSection } from '@/features/settings/components/language-section';
 import { PrivacySection } from '@/features/settings/components/privacy-section';
 import { ProfileSection } from '@/features/settings/components/profile-section';
 import { SettingsAlert } from '@/features/settings/components/settings-alert';
@@ -21,7 +20,7 @@ function SettingsSkeleton() {
   );
 }
 
-/** The four settings sections, fed by the cached profile (`GET /users/me`). */
+/** The three settings sections, fed by the cached profile (`GET /users/me`). */
 export function SettingsPage() {
   const t = useTranslations('settings');
   const user = useCurrentUser();
@@ -41,7 +40,6 @@ export function SettingsPage() {
   return (
     <div className="flex flex-col gap-6">
       <ProfileSection displayName={me.displayName} />
-      <LanguageSection value={me.preferredLocale} />
       <PrivacySection savePrivateEntries={me.savePrivateEntries} />
       <AccountSection deletionRequestedAt={me.deletionRequestedAt} />
     </div>

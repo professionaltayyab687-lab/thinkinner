@@ -32,7 +32,6 @@ function profileRow(overrides: Record<string, unknown> = {}) {
   return {
     id: USER_ID,
     display_name: 'Sana',
-    preferred_locale: 'en',
     save_private_entries: false,
     onboarding_intents: [],
     onboarding_completed_at: null,
@@ -89,7 +88,7 @@ beforeEach(() => {
 });
 
 describe('POST /api/v1/users/me/onboarding', () => {
-  const body = { intents: ['manage_stress', 'manage_stress'], preferredLocale: 'ur' };
+  const body = { intents: ['manage_stress', 'manage_stress'] };
 
   it('returns 422 CONSENT_REQUIRED without the current required consents', async () => {
     signIn(USER_ID, 'consumer', { profiles: { data: profileRow(), error: null } });
@@ -119,7 +118,6 @@ describe('POST /api/v1/users/me/onboarding', () => {
         table: 'profiles',
         values: {
           onboarding_intents: ['manage_stress'],
-          preferred_locale: 'ur',
           // A repeat keeps the first completion time.
           onboarding_completed_at: '2026-11-26T12:00:00.000Z',
         },
@@ -133,7 +131,7 @@ describe('POST /api/v1/users/me/onboarding', () => {
     const res = await request(app)
       .post('/api/v1/users/me/onboarding')
       .set(auth)
-      .send({ intents: ['unknown'], preferredLocale: 'en' });
+      .send({ intents: ['unknown'] });
 
     expect(res.status).toBe(400);
   });

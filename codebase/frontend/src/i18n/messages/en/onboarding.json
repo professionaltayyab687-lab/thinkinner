@@ -25,16 +25,6 @@
     "urgentText": "If you may be in immediate danger, contact local emergency services or go to the nearest emergency department.",
     "urgentLink": "See urgent help"
   },
-  "language": {
-    "title": "Choose your language",
-    "description": "You can change this later in settings.",
-    "legend": "Language",
-    "options": {
-      "en": "English",
-      "ur": "اردو",
-      "ur-Latn": "Roman Urdu"
-    }
-  },
   "intents": {
     "title": "What brings you here?",
     "description": "Choose any that fit. This helps us suggest where to start, and you can skip it.",

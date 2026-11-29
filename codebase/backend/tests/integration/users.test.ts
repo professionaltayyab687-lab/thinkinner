@@ -20,7 +20,6 @@ const { app } = await import('../../src/app.js');
 const profileRow = {
   id: USER_ID,
   display_name: 'Sana',
-  preferred_locale: 'en',
   save_private_entries: false,
   onboarding_intents: [],
   onboarding_completed_at: null,
@@ -77,7 +76,6 @@ describe('GET /api/v1/users/me', () => {
     expect(res.body.data).toEqual({
       id: USER_ID,
       displayName: 'Sana',
-      preferredLocale: 'en',
       savePrivateEntries: false,
       onboardingIntents: [],
       onboardingCompletedAt: null,
@@ -114,7 +112,7 @@ describe('PATCH /api/v1/users/me', () => {
     const res = await request(app)
       .patch('/api/v1/users/me')
       .set(auth)
-      .send({ displayName: '  Sana  ', preferredLocale: 'ur', savePrivateEntries: true });
+      .send({ displayName: '  Sana  ', savePrivateEntries: true });
 
     expect(res.status).toBe(200);
     expect(res.body.data.roles).toEqual(['consumer']);
@@ -122,7 +120,7 @@ describe('PATCH /api/v1/users/me', () => {
       {
         table: 'profiles',
         // savePrivateEntries changes only through the private_entries_storage consent.
-        values: { display_name: 'Sana', preferred_locale: 'ur' },
+        values: { display_name: 'Sana' },
       },
     ]);
   });
@@ -138,17 +136,18 @@ describe('PATCH /api/v1/users/me', () => {
     const res = await request(app)
       .patch('/api/v1/users/me')
       .set(auth)
-      .send({ preferredLocale: 'en', id: 'someone-else', onboarding_completed_at: 'now' });
+      .send({ displayName: 'Sana', id: 'someone-else', onboarding_completed_at: 'now' });
 
     expect(res.status).toBe(200);
-    expect(db.updates[0]?.values).toEqual({ preferred_locale: 'en' });
+    expect(db.updates[0]?.values).toEqual({ display_name: 'Sana' });
   });
 
   it.each([
     ['an empty body', {}],
     ['an empty name', { displayName: '   ' }],
     ['a name over 80 characters', { displayName: 'a'.repeat(81) }],
-    ['an unknown locale', { preferredLocale: 'fr' }],
+    // The platform is English-only (D-019); a language is no longer accepted.
+    ['only a language', { preferredLocale: 'ur' }],
     ['only the consent-managed flag', { savePrivateEntries: true }],
   ])('returns 400 for %s', async (_label, body) => {
     const res = await request(app).patch('/api/v1/users/me').set(auth).send(body);
