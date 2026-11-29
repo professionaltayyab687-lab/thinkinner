@@ -151,7 +151,6 @@ export type Database = {
           id: string
           onboarding_completed_at: string | null
           onboarding_intents: string[]
-          preferred_locale: string
           save_private_entries: boolean
           updated_at: string
         }
@@ -162,7 +161,6 @@ export type Database = {
           id: string
           onboarding_completed_at?: string | null
           onboarding_intents?: string[]
-          preferred_locale?: string
           save_private_entries?: boolean
           updated_at?: string
         }
@@ -173,7 +171,6 @@ export type Database = {
           id?: string
           onboarding_completed_at?: string | null
           onboarding_intents?: string[]
-          preferred_locale?: string
           save_private_entries?: boolean
           updated_at?: string
         }
