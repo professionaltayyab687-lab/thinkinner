@@ -14,9 +14,16 @@ const inter = Inter({
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('common');
+  // Page titles stay generic ("About", "Settings"): browser tabs must never reveal wellbeing content.
   return {
-    title: t('meta.title'),
+    title: { default: t('meta.title'), template: `%s · ${t('appName')}` },
     description: t('meta.description'),
+    openGraph: {
+      type: 'website',
+      siteName: t('appName'),
+      title: t('meta.title'),
+      description: t('meta.description'),
+    },
   };
 }
 

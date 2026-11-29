@@ -1,0 +1,51 @@
+{
+  "header": {
+    "homeLink": "ThinkInner home",
+    "signIn": "Sign in",
+    "getStarted": "Get started",
+    "urgentHelp": "Urgent help"
+  },
+  "footer": {
+    "label": "Footer",
+    "tagline": "Understand yourself. Build within.",
+    "about": "About",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "urgentHelp": "Urgent help",
+    "disclaimer": "ThinkInner is not an emergency service. If you may be in immediate danger, contact local emergency services or go to the nearest emergency department.",
+    "copyright": "© ThinkInner"
+  },
+  "meta": {
+    "aboutTitle": "About",
+    "aboutDescription": "Why ThinkInner exists and how it works.",
+    "privacyTitle": "Privacy notice",
+    "privacyDescription": "How ThinkInner handles your information.",
+    "termsTitle": "Terms of use",
+    "termsDescription": "The terms for using ThinkInner."
+  },
+  "about": {
+    "title": "About ThinkInner",
+    "description": "A Pakistan-first wellbeing platform for understanding yourself and reaching trusted support.",
+    "why": {
+      "title": "Why we're building it",
+      "body": "Many people carry academic pressure, family expectations, loneliness or stress without a clear place to start. Stigma, cost and not knowing whom to trust often get in the way. ThinkInner aims to make the first step smaller and calmer."
+    },
+    "how": {
+      "title": "How it works",
+      "body": "You check in, get one useful next step, learn or practise a small skill, and reach a verified professional when you want to. There are no streaks, scores or endless feeds."
+    },
+    "boundaries": {
+      "title": "Honest boundaries",
+      "body": "ThinkInner doesn't diagnose or treat any condition, and it isn't a crisis service. It is a place for self-understanding and guided self-help, alongside human support."
+    },
+    "who": {
+      "title": "Who it's for",
+      "body": "Adults aged 18 and over, starting with university students and young adults in Pakistan."
+    },
+    "cta": "Get started"
+  },
+  "legal": {
+    "draftTitle": "Draft: pending legal review",
+    "draftBody": "This document is a draft and may change before ThinkInner launches."
+  }
+}

@@ -1,7 +1,62 @@
 {
   "hero": {
-    "title": "ThinkInner",
-    "tagline": "Understand yourself. Build within.",
-    "getStarted": "Get started"
+    "overline": "Wellbeing, made in Pakistan",
+    "title": "Understand yourself. Build within.",
+    "description": "ThinkInner helps you make sense of how you're doing, learn small skills for everyday pressure, and reach a verified professional when you want one. Start with what feels useful today.",
+    "getStarted": "Get started",
+    "signIn": "I already have an account"
+  },
+  "howItWorks": {
+    "title": "How it works",
+    "steps": {
+      "checkIn": {
+        "title": "Check in",
+        "body": "Take a minute to notice how today has been. You decide what, if anything, is saved."
+      },
+      "nextStep": {
+        "title": "Take one small step",
+        "body": "Get one suggestion at a time: a short lesson or a simple exercise, like breathing or grounding."
+      },
+      "support": {
+        "title": "Reach support if you want it",
+        "body": "When you'd like to talk to someone, find a verified professional and send a booking request."
+      }
+    }
+  },
+  "whatItIs": {
+    "title": "What ThinkInner is, and what it isn't",
+    "isTitle": "ThinkInner is",
+    "is": {
+      "journey": "A guided space to understand yourself and build healthier habits",
+      "learn": "Short, practical lessons on things like stress, sleep and family pressure",
+      "people": "A way to reach verified psychologists and counsellors"
+    },
+    "isNotTitle": "ThinkInner is not",
+    "isNot": {
+      "diagnosis": "A diagnosis or treatment service",
+      "crisis": "A crisis or emergency service",
+      "replacement": "A replacement for care from a professional"
+    },
+    "urgent": "If you may be in immediate danger, contact local emergency services or go to the nearest emergency department.",
+    "urgentLink": "Urgent help"
+  },
+  "privacy": {
+    "title": "Your privacy, in plain words",
+    "items": {
+      "optIn": "Saving private notes is off unless you turn it on, and you can turn it off at any time.",
+      "control": "You can see what's stored about you and ask for your account to be deleted.",
+      "noSelling": "We don't sell your data, and we don't use your wellbeing information for advertising."
+    },
+    "link": "Read the privacy notice"
+  },
+  "professionals": {
+    "title": "Verified professionals",
+    "body": "Psychologists and counsellors on ThinkInner are checked before they're shown as verified. You can see their background, languages and fees, then send a request. They confirm or decline it.",
+    "badge": "Coming soon"
+  },
+  "finalCta": {
+    "title": "Start with what feels useful today",
+    "body": "It's free to create an account. You're 18 or older and can skip any question you'd rather not answer.",
+    "button": "Create your account"
   }
 }

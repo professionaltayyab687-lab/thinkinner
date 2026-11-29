@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M3, App shell, landing & help (`milestones/M3-shell.md`)
-**Next task:** T3.4
+**Next task:** T3.5
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -25,7 +25,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T3.1 | English only (replaced Urdu and Roman Urdu) | done |
 | T3.2 | Consumer app shell | done |
 | T3.3 | Home | done |
-| T3.4 | Marketing pages | pending |
+| T3.4 | Marketing pages | done |
 | T3.5 | Urgent help page | pending |
 | T3.6 | QA: close M3 | pending |
 
@@ -120,6 +120,9 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T3.3: `/home` is a server component (`features/home/HomeView`) fed by `getServerCurrentUser()` inside the consumer layout's `<Suspense>` (same cached call as `OnboardingGate`), so it renders per request.
 - T3.3: `nextAction({ intents })` picks by fixed priority: learn → practise → manage_stress → understand_feelings → find_professional → exploring; no intents gives "explore". Tools for practise/manage_stress, Learn otherwise; `find_professional` points to Learn until the directory (M6). Each suggestion has its own copy in the `home` namespace.
 - T3.3: the check-in entry is a non-interactive card ("coming soon") until M5 adds `/check-in`. The urgent help link uses `URGENT_HELP_PATH` directly; T3.5 swaps in `UrgentHelpLink`.
+- T3.4: `(marketing)/layout.tsx` adds `PublicHeader` (wordmark, Urgent help, Sign in, Get started from `sm`) and `PublicFooter` (About, Privacy, Terms, Urgent help, emergency sentence); the auth pages keep their own layout. Landing sections live in `features/marketing` (`landing` namespace); about and legal strings in a new `marketing` namespace.
+- T3.4: `/privacy` and `/terms` render `src/content/legal/*.md` with `react-markdown` (approved list, now installed) under a "Draft: pending legal review" alert; the file is read in a `'use cache'` function (Cache Components). Draft copy is placeholder for legal review. `consent_versions.document_path` values (`/legal/terms`, `/legal/privacy`, `/legal/private-entries`) redirect (temporary) to `/terms` / `/privacy` in `next.config.ts`; `PRIVACY_PATH` is now `/privacy`, plus `TERMS_PATH`, `ABOUT_PATH`, `REGISTER_PATH`.
+- T3.4: root metadata has a title template (`%s · ThinkInner`) and Open Graph defaults; marketing pages set generic titles. Footer copyright has no year (`new Date()` during prerender is flagged by Cache Components). The "Verified professionals" teaser is a static card marked "Coming soon" until M6.
 
 ## Follow-ups / tech debt
 
@@ -133,9 +136,10 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 
 - Backend: Prettier reports existing files as unformatted ( `app.ts`, `env.ts`, users module, `database.ts`, `health.test.ts`); run `npm run format` in one chore commit.
 - Admin `currentUserSchema` doesn't have the T2.2 fields yet (`onboardingIntents`, `onboardingCompleted`, `needsConsent`); add them in T2.5 if admin needs them (extra fields are ignored by Zod).
-- `/urgent-help` and `/legal/*` pages linked from onboarding don't exist yet (T3.5 and a later legal task).
+- `/urgent-help` page linked from onboarding, shell and marketing pages doesn't exist yet (T3.5).
 - Audit log: show actor/target names or emails instead of short ids once an admin users lookup exists.
-- Frontend `/legal/*` pages referenced by `consent_versions.document_path` don't exist yet.
+- Consider updating `consent_versions.document_path` to `/privacy` and `/terms` in a later migration and dropping the `/legal/*` redirects (T3.4).
+- Legal drafts in `src/content/legal/` need real contact details, providers, dates and legal review before launch (T3.4).
 - Run `npx supabase test db` once Docker (local Supabase stack) is available; `supabase/tests/identity_rls.test.sql` and `consent_audit_rls.test.sql` have never run. Consider a CI job for pgTAP.
 - Frontend: `/home` is listed as static (○) in the build; it is protected only by the proxy and client-side `useCurrentUser()`. Fine for a placeholder; real consumer pages must fetch per-request data inside Suspense.
 
@@ -174,6 +178,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-29: T3.4 done: public header and footer, landing (hero, how it works, is/isn't, privacy, professionals teaser, final CTA), `/about`, draft `/privacy` and `/terms` from markdown, title template and Open Graph, `/legal/*` redirects.
 - 2026-11-29: T3.3 done: home with greeting, one intent-based next action (`features/home/lib/next-action.ts`), check-in entry card and urgent help link.
 - 2026-11-29: T3.2 done: consumer shell (header with wordmark, urgent help link and account menu; desktop top nav; mobile bottom nav with More sheet; skip link), placeholder pages for Learn, Tools, Journey, Professionals, Bookings with empty states.
 - 2026-11-29: D-020: migration `drop_preferred_locale` drops `profiles.preferred_locale`; pushed to the dev project, types regenerated.
