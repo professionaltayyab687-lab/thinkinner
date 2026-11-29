@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M3, App shell, landing & help (`milestones/M3-shell.md`)
-**Next task:** T3.2
+**Next task:** T3.3
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -23,7 +23,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | Task | Title | Status |
 |---|---|---|
 | T3.1 | English only (replaced Urdu and Roman Urdu) | done |
-| T3.2 | Consumer app shell | pending |
+| T3.2 | Consumer app shell | done |
 | T3.3 | Home | pending |
 | T3.4 | Marketing pages | pending |
 | T3.5 | Urgent help page | pending |
@@ -113,6 +113,9 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 
 - T3.1 (D-019): the platform is English only. The Urdu/Roman Urdu build (commit `908040d`) was removed: `ur`/`ur-Latn` messages, `translation-status.md`, locale cookie and resolver, `changeLocale` action, `LanguageSwitcher`, Radix direction provider, Urdu fonts and CSS (both apps), shadcn `rtl` (now `false`). next-intl stays with `en` messages; `i18n/config.ts` exports `locale = 'en'` and the root layout is static again (no root `<Suspense>`).
 - T3.1 (D-019): the onboarding language step and the settings Language section are gone (onboarding is about → intents → privacy). The API no longer accepts or returns `preferredLocale` (`PATCH /users/me` takes only `displayName`; an unknown field alone gives 400); frontend and admin `currentUserSchema` dropped it. Migration `20261129045228_drop_preferred_locale` drops `profiles.preferred_locale` (D-020; its check constraint and column grant go with it). Pushed to the dev project and `database.ts` regenerated on 2026-11-29. `getServerCurrentUser` (cached `GET /users/me`, `features/auth/server.ts`) is kept for the onboarding gate.
+- T3.2: the shell (`components/layout/consumer-shell`) renders `<main id="main-content">`, so consumer pages now use a `div` root. It sits outside the onboarding `<Suspense>`, so it is part of the static shell; a not-yet-onboarded user may see the header briefly before the redirect.
+- T3.2: desktop top nav shows Home, Learn, Tools, Journey, Professionals, Bookings; Settings and Sign out are in the account menu; an "Urgent help" link is in the header on all sizes. Mobile: bottom nav (Home, Learn, Tools, Journey, More); "More" is a Dialog styled as a bottom sheet (Professionals, Bookings, Settings, Urgent help, Sign out).
+- T3.2: `components/ui/dropdown-menu.tsx` written by hand on `radix-ui` (no shadcn CLI run). Sign-out logic moved into `useSignOut()` (auth feature). Shell strings and placeholder copy live in a new `shell` namespace. `EmptyState` added in `components/shared`.
 - T3.1 (D-019): older assumptions above that mention the language step, Urdu fonts or `ur`/`ur-Latn` (T0.2, T0.5, T1.1, T2.3, T2.4) describe history, not the current code. Professionals' spoken `languages` (M6) are unaffected.
 
 ## Follow-ups / tech debt
@@ -128,7 +131,6 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - Backend: Prettier reports existing files as unformatted ( `app.ts`, `env.ts`, users module, `database.ts`, `health.test.ts`); run `npm run format` in one chore commit.
 - Admin `currentUserSchema` doesn't have the T2.2 fields yet (`onboardingIntents`, `onboardingCompleted`, `needsConsent`); add them in T2.5 if admin needs them (extra fields are ignored by Zod).
 - `/urgent-help` and `/legal/*` pages linked from onboarding don't exist yet (T3.5 and a later legal task).
-- `/settings` has no link from the app yet (navigation comes with the M3 shell); `/legal/privacy` doesn't exist yet.
 - Audit log: show actor/target names or emails instead of short ids once an admin users lookup exists.
 - Frontend `/legal/*` pages referenced by `consent_versions.document_path` don't exist yet.
 - Run `npx supabase test db` once Docker (local Supabase stack) is available; `supabase/tests/identity_rls.test.sql` and `consent_audit_rls.test.sql` have never run. Consider a CI job for pgTAP.
@@ -167,6 +169,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-29: T3.2 done: consumer shell (header with wordmark, urgent help link and account menu; desktop top nav; mobile bottom nav with More sheet; skip link), placeholder pages for Learn, Tools, Journey, Professionals, Bookings with empty states.
 - 2026-11-29: D-020: migration `drop_preferred_locale` drops `profiles.preferred_locale`; pushed to the dev project, types regenerated.
 - 2026-11-29: D-019 English only: removed Urdu/Roman Urdu messages, locale switching, RTL and Urdu fonts (frontend, admin), the onboarding language step and settings Language section, and `preferredLocale` from the API; docs (decisions, architecture, design system, M1–M4, product) updated. DB column kept.
 - 2026-11-29: T3.1 done: `ur` and `ur-Latn` drafts for all namespaces, locale resolution (profile → cookie → en), `<html lang dir>`, Urdu fonts for `ur` only, `LanguageSwitcher` and `changeLocale` action; settings/onboarding switch language live.

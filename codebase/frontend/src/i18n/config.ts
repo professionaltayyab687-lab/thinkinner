@@ -3,4 +3,4 @@
 export const locale = 'en';
 
 /** Message namespaces; each is `messages/en/<namespace>.json`. */
-export const namespaces = ['common', 'landing', 'auth', 'onboarding', 'settings'] as const;
+export const namespaces = ['common', 'landing', 'auth', 'onboarding', 'settings', 'shell'] as const;

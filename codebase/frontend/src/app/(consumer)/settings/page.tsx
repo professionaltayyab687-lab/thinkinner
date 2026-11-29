@@ -13,11 +13,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SettingsRoute() {
   const t = await getTranslations('settings');
   return (
-    <main className="flex flex-1 pb-12 lg:pb-16">
+    <div className="flex flex-1 pb-12 lg:pb-16">
       <Container className="flex max-w-reading flex-col gap-6">
         <PageHeader title={t('title')} description={t('description')} />
         <SettingsPage />
       </Container>
-    </main>
+    </div>
   );
 }

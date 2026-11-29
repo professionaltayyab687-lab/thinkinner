@@ -1,0 +1,57 @@
+{
+  "skipToContent": "Skip to content",
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "learn": "Learn",
+    "tools": "Tools",
+    "journey": "Journey",
+    "more": "More",
+    "professionals": "Professionals",
+    "bookings": "Bookings",
+    "settings": "Settings",
+    "urgentHelp": "Urgent help"
+  },
+  "more": {
+    "title": "More"
+  },
+  "account": {
+    "label": "Your account",
+    "open": "Open account menu",
+    "settings": "Settings",
+    "signOut": "Sign out"
+  },
+  "placeholders": {
+    "backHome": "Back to home",
+    "learn": {
+      "title": "Learn",
+      "description": "Short lessons about thoughts, feelings and everyday wellbeing.",
+      "emptyTitle": "No lessons yet",
+      "emptyDescription": "We are still preparing the first lessons. They will appear here once they are published."
+    },
+    "tools": {
+      "title": "Tools",
+      "description": "Guided exercises you can use on your own, at your own pace.",
+      "emptyTitle": "No tools yet",
+      "emptyDescription": "The first self-help exercises are still being written. They will appear here when they are ready."
+    },
+    "journey": {
+      "title": "My journey",
+      "description": "Your check-ins and progress over time.",
+      "emptyTitle": "Nothing here yet",
+      "emptyDescription": "Check-ins are not available yet. Once they are, your entries will show up here."
+    },
+    "professionals": {
+      "title": "Professionals",
+      "description": "Verified professionals you can reach out to for support.",
+      "emptyTitle": "No professionals listed yet",
+      "emptyDescription": "We are still verifying the first professionals. The directory will open here when it is ready."
+    },
+    "bookings": {
+      "title": "Bookings",
+      "description": "Your requests to book a session with a professional.",
+      "emptyTitle": "No bookings yet",
+      "emptyDescription": "Booking requests are not available yet. When they are, your requests will be listed here."
+    }
+  }
+}
