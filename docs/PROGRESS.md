@@ -112,7 +112,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T2.6: browser checks not run (user's instruction); the M2 checklist is in the close-out message. `consent_audit_rls.test.sql` (pgTAP) was written but not run (no Docker).
 
 - T3.1 (D-019): the platform is English only. The Urdu/Roman Urdu build (commit `908040d`) was removed: `ur`/`ur-Latn` messages, `translation-status.md`, locale cookie and resolver, `changeLocale` action, `LanguageSwitcher`, Radix direction provider, Urdu fonts and CSS (both apps), shadcn `rtl` (now `false`). next-intl stays with `en` messages; `i18n/config.ts` exports `locale = 'en'` and the root layout is static again (no root `<Suspense>`).
-- T3.1 (D-019): the onboarding language step and the settings Language section are gone (onboarding is about → intents → privacy). The API no longer accepts or returns `preferredLocale` (`PATCH /users/me` takes only `displayName`; an unknown field alone gives 400); frontend and admin `currentUserSchema` dropped it. The `profiles.preferred_locale` column and its check constraint stay in the database, unused (default `en`). `getServerCurrentUser` (cached `GET /users/me`, `features/auth/server.ts`) is kept for the onboarding gate.
+- T3.1 (D-019): the onboarding language step and the settings Language section are gone (onboarding is about → intents → privacy). The API no longer accepts or returns `preferredLocale` (`PATCH /users/me` takes only `displayName`; an unknown field alone gives 400); frontend and admin `currentUserSchema` dropped it. Migration `20261129045228_drop_preferred_locale` drops `profiles.preferred_locale` (D-020; its check constraint and column grant go with it). It is not pushed yet; `database.ts` still lists the column until `npm run db:types` runs (no code reads it). `getServerCurrentUser` (cached `GET /users/me`, `features/auth/server.ts`) is kept for the onboarding gate.
 - T3.1 (D-019): older assumptions above that mention the language step, Urdu fonts or `ur`/`ur-Latn` (T0.2, T0.5, T1.1, T2.3, T2.4) describe history, not the current code. Professionals' spoken `languages` (M6) are unaffected.
 
 ## Follow-ups / tech debt
@@ -126,7 +126,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
   - redirect allow-list for production URLs; min password length 8 in hosted settings
 
 - Backend: Prettier reports existing files as unformatted ( `app.ts`, `env.ts`, users module, `database.ts`, `health.test.ts`); run `npm run format` in one chore commit.
-- Optional: a migration to drop `profiles.preferred_locale` (unused since D-019); needs `db:push` and `db:types`.
+- User: run `npm run db:push` then `npm run db:types` in `codebase/backend` to apply `drop_preferred_locale` and refresh `database.ts`.
 - Admin `currentUserSchema` doesn't have the T2.2 fields yet (`onboardingIntents`, `onboardingCompleted`, `needsConsent`); add them in T2.5 if admin needs them (extra fields are ignored by Zod).
 - `/urgent-help` and `/legal/*` pages linked from onboarding don't exist yet (T3.5 and a later legal task).
 - `/settings` has no link from the app yet (navigation comes with the M3 shell); `/legal/privacy` doesn't exist yet.
@@ -168,6 +168,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-29: D-020: migration `drop_preferred_locale` drops `profiles.preferred_locale`; not pushed yet (user runs `db:push`, `db:types`).
 - 2026-11-29: D-019 English only: removed Urdu/Roman Urdu messages, locale switching, RTL and Urdu fonts (frontend, admin), the onboarding language step and settings Language section, and `preferredLocale` from the API; docs (decisions, architecture, design system, M1–M4, product) updated. DB column kept.
 - 2026-11-29: T3.1 done: `ur` and `ur-Latn` drafts for all namespaces, locale resolution (profile → cookie → en), `<html lang dir>`, Urdu fonts for `ur` only, `LanguageSwitcher` and `changeLocale` action; settings/onboarding switch language live.
 - 2026-11-27: M2 closed (T2.6): backend (64 tests), frontend (58) and admin (34) pass typecheck, lint, tests and build; added consent/onboarding/deletion/admin/audit tests, consent and audit pgTAP, onboarding gating and privacy-toggle tests; fixed `getRequestContext` typing; pgTAP and browser checks left to the user.

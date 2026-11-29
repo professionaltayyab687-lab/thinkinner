@@ -10,7 +10,7 @@
 
 **Do:**
 - Migration `identity`:
-  - `profiles`: `id` (pk, references `auth.users` on delete cascade), `display_name`, `preferred_locale` (`en` | `ur` | `ur-Latn`, default `en`; unused since D-019), `save_private_entries` (bool, default false), `onboarding_completed_at`, `deletion_requested_at`, timestamps.
+  - `profiles`: `id` (pk, references `auth.users` on delete cascade), `display_name`, `preferred_locale` (`en` | `ur` | `ur-Latn`, default `en`; dropped by D-020), `save_private_entries` (bool, default false), `onboarding_completed_at`, `deletion_requested_at`, timestamps.
   - `user_roles`: `user_id`, `role` (`consumer` | `professional` | `institution_admin` | `moderator` | `platform_admin`), `granted_by`, `created_at`; primary key (`user_id`, `role`).
   - `public.has_role(role text) returns boolean`: security definer, `set search_path = ''`, reads `user_roles` for `auth.uid()`.
   - Trigger on `auth.users` insert: creates the profile (display name from signup metadata if present) and grants `consumer`.

@@ -13,7 +13,7 @@ The Urdu and Roman Urdu work was built (commit `908040d`) and then removed when 
 **Do:**
 - Remove the `ur` and `ur-Latn` messages, locale resolution, language switcher, RTL support and Urdu fonts. Keep next-intl with `en` messages only.
 - Remove the onboarding language step and the settings Language section.
-- Remove `preferredLocale` from the API, the frontend and the admin schemas; leave the database column alone.
+- Remove `preferredLocale` from the API, the frontend and the admin schemas, and drop `profiles.preferred_locale` with a migration (D-020).
 
 **Done when:** no screen offers or mentions another language.
 
