@@ -5,8 +5,8 @@ export const LOGIN_PATH = '/login';
 
 export const ONBOARDING_PATH = '/onboarding';
 
-/** Public urgent help page (no login). The page itself comes with T3.5. */
-export const URGENT_HELP_PATH = '/urgent-help';
+/** Public urgent help page (no login). */
+export const URGENT_HELP_PATH = '/help';
 
 /** Public privacy notice. `consent_versions.document_path` values (`/legal/*`) redirect to these pages (next.config). */
 export const PRIVACY_PATH = '/privacy';

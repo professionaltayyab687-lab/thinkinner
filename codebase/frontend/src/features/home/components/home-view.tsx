@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import { ArrowRightIcon, LifeBuoyIcon, MessageCircleHeartIcon } from 'lucide-react';
+import { ArrowRightIcon, MessageCircleHeartIcon } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { Container } from '@/components/layout/container';
 import { PageHeader } from '@/components/layout/page-header';
+import { UrgentHelpLink } from '@/components/shared/urgent-help-link';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader } from '@/components/ui/card';
-import { URGENT_HELP_PATH } from '@/config/routes';
 import type { CurrentUser } from '@/features/auth';
 import { nextAction } from '@/features/home/lib/next-action';
 
@@ -61,13 +61,7 @@ export async function HomeView({ user }: { user: Pick<CurrentUser, 'displayName'
           </Card>
         </section>
 
-        <p className="flex flex-wrap items-center gap-2 text-body text-muted-foreground">
-          <LifeBuoyIcon className="size-5 text-primary" aria-hidden="true" />
-          {t('urgentHelp.text')}
-          <Button asChild variant="link">
-            <Link href={URGENT_HELP_PATH}>{t('urgentHelp.link')}</Link>
-          </Button>
-        </p>
+        <UrgentHelpLink />
       </Container>
     </div>
   );

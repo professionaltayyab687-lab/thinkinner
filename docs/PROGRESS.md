@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M3, App shell, landing & help (`milestones/M3-shell.md`)
-**Next task:** T3.5
+**Next task:** T3.6
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -26,7 +26,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T3.2 | Consumer app shell | done |
 | T3.3 | Home | done |
 | T3.4 | Marketing pages | done |
-| T3.5 | Urgent help page | pending |
+| T3.5 | Urgent help page | done |
 | T3.6 | QA: close M3 | pending |
 
 ## In-progress notes
@@ -123,6 +123,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T3.4: `(marketing)/layout.tsx` adds `PublicHeader` (wordmark, Urgent help, Sign in, Get started from `sm`) and `PublicFooter` (About, Privacy, Terms, Urgent help, emergency sentence); the auth pages keep their own layout. Landing sections live in `features/marketing` (`landing` namespace); about and legal strings in a new `marketing` namespace.
 - T3.4: `/privacy` and `/terms` render `src/content/legal/*.md` with `react-markdown` (approved list, now installed) under a "Draft: pending legal review" alert; the file is read in a `'use cache'` function (Cache Components). Draft copy is placeholder for legal review. `consent_versions.document_path` values (`/legal/terms`, `/legal/privacy`, `/legal/private-entries`) redirect (temporary) to `/terms` / `/privacy` in `next.config.ts`; `PRIVACY_PATH` is now `/privacy`, plus `TERMS_PATH`, `ABOUT_PATH`, `REGISTER_PATH`.
 - T3.4: root metadata has a title template (`%s · ThinkInner`) and Open Graph defaults; marketing pages set generic titles. Footer copyright has no year (`new Date()` during prerender is flagged by Cache Components). The "Verified professionals" teaser is a static card marked "Coming soon" until M6.
+- T3.5: the urgent help route is `/help` (task wording); `URGENT_HELP_PATH` changed from `/urgent-help`, so the existing header, footer, More sheet, landing and onboarding links follow it.
+- T3.5: an entry renders only when `verified: true` **and** `verifiedAt` is set; `URGENT_HELP_ENTRIES` stays empty until the founder provides verified numbers. Messages live in a new `urgentHelp` namespace; home now uses the shared `UrgentHelpLink`.
 
 ## Follow-ups / tech debt
 
@@ -178,6 +180,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-29: T3.5 done: `config/urgent-help.ts` (typed entries, empty, `verifiedUrgentHelpEntries` filter), public `/help` with general emergency guidance and verified-only helplines, shared `UrgentHelpLink` (used on home), route moved to `/help`.
 - 2026-11-29: T3.4 done: public header and footer, landing (hero, how it works, is/isn't, privacy, professionals teaser, final CTA), `/about`, draft `/privacy` and `/terms` from markdown, title template and Open Graph, `/legal/*` redirects.
 - 2026-11-29: T3.3 done: home with greeting, one intent-based next action (`features/home/lib/next-action.ts`), check-in entry card and urgent help link.
 - 2026-11-29: T3.2 done: consumer shell (header with wordmark, urgent help link and account menu; desktop top nav; mobile bottom nav with More sheet; skip link), placeholder pages for Learn, Tools, Journey, Professionals, Bookings with empty states.

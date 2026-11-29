@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "title": "Urgent help",
+    "description": "What to do if you need help right now."
+  },
+  "title": "Urgent help",
+  "description": "If things feel like too much right now, you don't have to handle it alone.",
+  "emergency": {
+    "title": "If you may be in immediate danger",
+    "body": "If you may be in immediate danger, contact local emergency services or go to the nearest emergency department."
+  },
+  "helplines": {
+    "title": "Helplines",
+    "empty": "Verified local helplines will be added here. We only list services after checking their details.",
+    "hours": "Hours: {hours}",
+    "coverage": "Coverage: {coverage}",
+    "verifiedAt": "Details checked on {date}",
+    "call": "Call {name} on {phone}"
+  },
+  "notEmergency": "ThinkInner is not an emergency service.",
+  "link": {
+    "text": "Need help right now?",
+    "label": "See urgent help"
+  }
+}
