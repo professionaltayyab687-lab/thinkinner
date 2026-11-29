@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M3, App shell, landing, languages & help (`milestones/M3-shell.md`)
-**Next task:** T3.1
+**Next task:** T3.2
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -22,7 +22,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 
 | Task | Title | Status |
 |---|---|---|
-| T3.1 | Languages: Urdu and Roman Urdu | pending |
+| T3.1 | Languages: Urdu and Roman Urdu | done |
 | T3.2 | Consumer app shell | pending |
 | T3.3 | Home | pending |
 | T3.4 | Marketing pages | pending |
@@ -110,6 +110,11 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T2.6: frontend got `@testing-library/react` and `jsdom` (approved list, as in admin). `vitest.config.mts` sets fixed `NEXT_PUBLIC_*` test values, so modules that import `config/env` load in tests. The settings privacy toggle is tested through `useSetPrivateEntries` (request body, optimistic update, rollback), not by rendering the section (that would need next-intl set up in tests).
 - T2.6: admin has no `@testing-library/jest-dom`, so DOM checks use plain properties (`toHaveProperty('disabled', …)`).
 - T2.6: browser checks not run (user's instruction); the M2 checklist is in the close-out message. `consent_audit_rls.test.sql` (pgTAP) was written but not run (no Docker).
+- T3.1: `i18n/request.ts` resolves the locale as profile (`GET /users/me`, only when a session cookie exists; any error falls back) → `locale` cookie → `en`. The profile fetch is the React-`cache`d `getServerCurrentUser` (`features/auth/server.ts`), shared with the onboarding gate so consumer pages make one call.
+- T3.1: the root layout reads request data (cookies) under Cache Components, so `<html>` is rendered by an async `LocaleDocument` inside a root `<Suspense>`; every page is now dynamic. The Next docs in `node_modules` could not be read (permission denied), so check in M3 QA that the build accepts this and that pages still render.
+- T3.1: `changeLocale` server action (`i18n/actions.ts`, Zod-validated) always sets the `locale` cookie (1 year, so the choice survives sign-out) and, when signed in, PATCHes the profile; `useChangeLocale` (`hooks/`) invalidates `me` and calls `router.refresh()` so the root layout re-renders. Settings and the onboarding language step now switch the UI on change (the onboarding step saves the profile right away too); the "coming soon" notes and keys are gone.
+- T3.1: `LanguageSwitcher` (`components/shared`) is a native `<select>` with an sr-only label; until the T3.2 shell it sits on the landing page and under the auth forms. Radix gets the direction through `providers/direction-provider.tsx` (`Direction.DirectionProvider` from `radix-ui`).
+- T3.1: Urdu fonts (Nastaliq, Naskh) load via `next/font/google` with `preload: false`, and their CSS variables are added to `<html>` only for `ur`; `--font-urdu`/`--font-urdu-ui` fall back to the font names elsewhere (e.g. "اردو" labels on English pages). Gendered verbs in Urdu drafts use "karta/karti" slashes for the reviewer to settle.
 
 ## Follow-ups / tech debt
 
@@ -124,9 +129,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - Backend: Prettier reports existing files as unformatted ( `app.ts`, `env.ts`, users module, `database.ts`, `health.test.ts`); run `npm run format` in one chore commit.
 - Admin `currentUserSchema` doesn't have the T2.2 fields yet (`onboardingIntents`, `onboardingCompleted`, `needsConsent`); add them in T2.5 if admin needs them (extra fields are ignored by Zod).
 - `/urgent-help` and `/legal/*` pages linked from onboarding don't exist yet (T3.5 and a later legal task).
-- `onboarding` messages exist only in `en`; add `ur` and `ur-Latn` with the languages work.
 - `/settings` has no link from the app yet (navigation comes with the M3 shell); `/legal/privacy` doesn't exist yet.
-- `settings` messages exist only in `en`; add `ur` and `ur-Latn` with the languages work.
 - Audit log: show actor/target names or emails instead of short ids once an admin users lookup exists.
 - Frontend `/legal/*` pages referenced by `consent_versions.document_path` don't exist yet; consent titles/summaries need translations (`ur`, `ur-Latn`), e.g. by key in i18n messages instead of the DB text.
 - Run `npx supabase test db` once Docker (local Supabase stack) is available; `supabase/tests/identity_rls.test.sql` and `consent_audit_rls.test.sql` have never run. Consider a CI job for pgTAP.
@@ -149,6 +152,9 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - Admin: `lib/api/api-fetch.test.ts` duplicates the frontend test; keep in sync with the client.
 - Backend: `scripts/` is outside `tsconfig` (`rootDir: src`) and the `lint` script, so `grant-role.ts` is not type-checked or linted; cover it with the tests tsconfig follow-up.
 - Supabase Auth settings (hosted): add `http://localhost:3000/auth/callback` (and later prod URLs) to the redirect allow-list and set minimum password length to 8. Email confirmation is off for now (D-017).
+- Urdu (Nastaliq) needs taller line-height than the text tokens give; add `leading-loose` (or Urdu line-height tokens) on content blocks when real Urdu content lands, and check clipping in buttons.
+- Dates/numbers for `ur-Latn` use Intl's `ur` data (Urdu-script month names); consider formatting Roman Urdu dates with `en` formats.
+- Consent titles from the DB and the T2.3/T2.4 "translations" follow-ups: messages for all three locales now exist; DB consent text is still English-only.
 
 ## Waiting on the founder
 
@@ -165,6 +171,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-29: T3.1 done: `ur` and `ur-Latn` drafts for all namespaces, locale resolution (profile → cookie → en), `<html lang dir>`, Urdu fonts for `ur` only, `LanguageSwitcher` and `changeLocale` action; settings/onboarding switch language live.
 - 2026-11-27: M2 closed (T2.6): backend (64 tests), frontend (58) and admin (34) pass typecheck, lint, tests and build; added consent/onboarding/deletion/admin/audit tests, consent and audit pgTAP, onboarding gating and privacy-toggle tests; fixed `getRequestContext` typing; pgTAP and browser checks left to the user.
 - 2026-11-27: T2.5 done: admin `/users` deletion requests with typed-email "process deletion" dialog, `/audit-log` with URL filters and cursor pagination, shared DataTable/ConfirmDialog/EmptyState, platform-admin nav entries; backend list now returns email.
 - 2026-11-26: T2.4 done: `/settings` with profile, language, privacy (private notes toggle, consent history) and account (sign out, deletion request dialog) sections; optimistic updates with rollback.

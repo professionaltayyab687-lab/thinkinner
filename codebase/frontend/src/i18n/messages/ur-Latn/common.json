@@ -1,0 +1,17 @@
+{
+  "appName": "ThinkInner",
+  "close": "Band karein",
+  "meta": {
+    "title": "ThinkInner",
+    "description": "Khud ko samjhein. Andar se mazboot banein."
+  },
+  "language": {
+    "label": "Zabaan",
+    "options": {
+      "en": "English",
+      "ur": "اردو",
+      "ur-Latn": "Roman Urdu"
+    },
+    "error": "Zabaan tabdeel nahi ho saki. Baraye meharbani dobara koshish karein."
+  }
+}

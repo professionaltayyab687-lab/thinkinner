@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
 import { Container } from '@/components/layout/container';
+import { LanguageSwitcher } from '@/components/shared/language-switcher';
 
 export default async function AuthLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations('common');
@@ -15,6 +16,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
             {t('appName')}
           </Link>
           {children}
+          <LanguageSwitcher className="self-center" />
         </div>
       </Container>
     </main>

@@ -4,19 +4,19 @@ import { useTranslations } from 'next-intl';
 
 import { PROFILE_LOCALES, type ProfileLocale } from '@/constants/profile';
 import { ChoiceOption } from '@/features/onboarding';
-import { useUpdateProfile } from '@/features/settings/api/settings';
 import { SettingsAlert } from '@/features/settings/components/settings-alert';
 import { SettingsSection } from '@/features/settings/components/settings-section';
+import { useChangeLocale } from '@/hooks/use-change-locale';
 
-/** Saves on change (optimistic). The UI stays English until the other messages exist. */
+/** Saves on change (profile and cookie) and switches the UI language straight away. */
 export function LanguageSection({ value }: { value: ProfileLocale }) {
   const t = useTranslations('settings');
-  const updateProfile = useUpdateProfile();
+  const changeLocale = useChangeLocale();
 
   return (
     <SettingsSection title={t('language.title')} description={t('language.description')}>
-      {updateProfile.isError ? <SettingsAlert variant="error" title={t('errors.save')} /> : null}
-      <fieldset className="flex flex-col gap-3" disabled={updateProfile.isPending}>
+      {changeLocale.isError ? <SettingsAlert variant="error" title={t('errors.save')} /> : null}
+      <fieldset className="flex flex-col gap-3" disabled={changeLocale.isPending}>
         <legend className="sr-only">{t('language.title')}</legend>
         {PROFILE_LOCALES.map((locale) => (
           <ChoiceOption
@@ -26,7 +26,7 @@ export function LanguageSection({ value }: { value: ProfileLocale }) {
             name="settings-locale"
             value={locale}
             checked={value === locale}
-            onChange={() => updateProfile.mutate({ preferredLocale: locale })}
+            onChange={() => changeLocale.change(locale)}
             label={
               // Each language name is shown in its own script.
               locale === 'ur' ? (
@@ -40,9 +40,6 @@ export function LanguageSection({ value }: { value: ProfileLocale }) {
           />
         ))}
       </fieldset>
-      {value === 'en' ? null : (
-        <p className="text-body-sm text-muted-foreground">{t('language.comingSoon')}</p>
-      )}
     </SettingsSection>
   );
 }

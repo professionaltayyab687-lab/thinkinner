@@ -46,8 +46,9 @@
 
   /* typography */
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-urdu: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;  /* Urdu reading content */
-  --font-urdu-ui: "Noto Naskh Arabic", system-ui, serif;          /* Urdu controls, nav, buttons */
+  /* --font-nastaliq / --font-naskh are set by next/font in the root layout, only for `ur` */
+  --font-urdu: var(--font-nastaliq, "Noto Nastaliq Urdu"), var(--font-naskh, "Noto Naskh Arabic"), serif;  /* Urdu reading content */
+  --font-urdu-ui: var(--font-naskh, "Noto Naskh Arabic"), system-ui, serif;  /* Urdu controls, nav, buttons */
 
   /* type scale: mobile default, -desktop variants from lg: */
   --text-display: 2.25rem;         --text-display--line-height: 2.75rem;

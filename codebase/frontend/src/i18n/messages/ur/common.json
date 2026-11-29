@@ -1,0 +1,17 @@
+{
+  "appName": "ThinkInner",
+  "close": "بند کریں",
+  "meta": {
+    "title": "ThinkInner",
+    "description": "خود کو سمجھیں۔ اندر سے مضبوط بنیں۔"
+  },
+  "language": {
+    "label": "زبان",
+    "options": {
+      "en": "English",
+      "ur": "اردو",
+      "ur-Latn": "Roman Urdu"
+    },
+    "error": "زبان تبدیل نہیں ہو سکی۔ براہِ کرم دوبارہ کوشش کریں۔"
+  }
+}

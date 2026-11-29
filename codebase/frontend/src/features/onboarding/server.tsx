@@ -4,7 +4,8 @@ import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { DEFAULT_SIGNED_IN_PATH, LOGIN_PATH, ONBOARDING_PATH } from '@/config/routes';
-import { currentUserSchema, type CurrentUser } from '@/features/auth';
+import type { CurrentUser } from '@/features/auth';
+import { getServerCurrentUser } from '@/features/auth/server';
 import { OnboardingFlow } from '@/features/onboarding/components/onboarding-flow';
 import { onboardingModeFor } from '@/features/onboarding/lib/onboarding';
 import { consentVersionsSchema } from '@/features/onboarding/schemas';
@@ -14,7 +15,7 @@ import { serverApiFetch } from '@/lib/api/server';
 /** `GET /users/me` on the server; an expired or missing session goes to login. */
 async function loadCurrentUser(nextPath: string): Promise<CurrentUser> {
   try {
-    return await serverApiFetch('/users/me', { schema: currentUserSchema });
+    return await getServerCurrentUser();
   } catch (error) {
     if (isApiError(error) && error.status === 401) {
       redirect(`${LOGIN_PATH}?${new URLSearchParams({ next: nextPath }).toString()}`);

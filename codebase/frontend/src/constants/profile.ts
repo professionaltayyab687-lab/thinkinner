@@ -1,4 +1,4 @@
-/** Locales of `profiles.preferred_locale` (API `LOCALES`). The UI has messages only for `en` so far. */
+/** Locales of `profiles.preferred_locale` (API `LOCALES`); also the UI locales (`i18n/config.ts`). */
 export const PROFILE_LOCALES = ['en', 'ur', 'ur-Latn'] as const;
 export type ProfileLocale = (typeof PROFILE_LOCALES)[number];
 

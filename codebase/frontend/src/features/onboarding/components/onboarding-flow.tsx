@@ -22,6 +22,7 @@ import type {
   OnboardingMode,
   PrivacyValues,
 } from '@/features/onboarding/types';
+import { useChangeLocale } from '@/hooks/use-change-locale';
 import { isApiError } from '@/lib/api';
 
 type OnboardingFlowProps = {
@@ -34,6 +35,7 @@ export function OnboardingFlow({ mode, user, versions }: OnboardingFlowProps) {
   const t = useTranslations('onboarding');
   const router = useRouter();
   const finish = useFinishOnboarding();
+  const changeLocale = useChangeLocale();
   const steps = stepsFor(mode);
 
   const [stepIndex, setStepIndex] = useState(0);
@@ -103,7 +105,16 @@ export function OnboardingFlow({ mode, user, versions }: OnboardingFlowProps) {
 
       {step === 'about' ? <AboutStep onNext={next} /> : null}
       {step === 'language' ? (
-        <LanguageStep value={locale} onChange={setLocale} onNext={next} />
+        <LanguageStep
+          value={locale}
+          onChange={(value) => {
+            setLocale(value);
+            changeLocale.change(value);
+          }}
+          onNext={next}
+          pending={changeLocale.isPending}
+          error={changeLocale.isError}
+        />
       ) : null}
       {step === 'intents' ? (
         <IntentsStep

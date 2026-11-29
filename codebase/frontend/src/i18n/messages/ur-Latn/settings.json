@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "title": "Settings"
+  },
+  "title": "Settings",
+  "description": "Apni profile, zabaan, privacy aur account sambhalein.",
+  "save": "Save karein",
+  "retry": "Dobara koshish karein",
+  "profile": {
+    "title": "Profile",
+    "description": "ThinkInner aap ko kis naam se pukaare.",
+    "displayName": "Dikhaya jaane wala naam",
+    "hint": "Ikhtiyari. Agar aap naam istemaal nahi karna chahte to khaali chhor dein.",
+    "saved": "Aap ka naam save ho gaya.",
+    "errors": {
+      "tooLong": "Baraye meharbani 80 ya us se kam huroof istemaal karein."
+    }
+  },
+  "language": {
+    "title": "Zabaan",
+    "description": "Tabdeeliyan foran save ho jaati hain.",
+    "options": {
+      "en": "English",
+      "ur": "اردو",
+      "ur-Latn": "Roman Urdu"
+    }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "description": "ThinkInner kya rakhe, yeh aap tay karte hain.",
+    "privateEntries": {
+      "label": "Mere private notes save karein",
+      "onHint": "On: check-ins aur exercises mein likhe gaye notes save hote hain taake aap baad mein dekh sakein.",
+      "offHint": "Off: ab se aap ka likha kuch bhi save nahi hoga. Isay band karne se pehle save kiye gaye notes delete nahi hote."
+    },
+    "deleteNote": "Apna save kiya hua sab kuch hataane ke liye neeche account delete karne ki request dein.",
+    "history": {
+      "title": "Aap ki consent history",
+      "empty": "Abhi koi choice record nahi hui.",
+      "item": "{document}, version {version}",
+      "granted": "{date} ko qubool kiya",
+      "withdrawn": "{date} ko inkaar kiya ya wapas liya"
+    },
+    "documents": {
+      "terms": "Istemaal ki sharaait",
+      "privacy": "Privacy notice",
+      "private_entries_storage": "Private notes save karna"
+    },
+    "readNotice": "Privacy notice parhein"
+  },
+  "account": {
+    "title": "Account",
+    "signOutTitle": "Is device se sign out karein",
+    "deletion": {
+      "title": "Apna account delete karein",
+      "description": "Aap hum se apna account aur us se juri maloomat delete karne ka keh sakte hain.",
+      "open": "Account delete karne ki request dein",
+      "dialogTitle": "Account delete karne ki request dein?",
+      "dialogDescription": "Aage yeh hoga:",
+      "steps": {
+        "review": "Hamari team ko aap ki request milti hai aur woh usay dekhti hai.",
+        "removed": "Phir aap ka account aur us se juri maloomat delete kar di jaati hain.",
+        "final": "Delete hone ke baad isay wapas nahi laya ja sakta. Tab tak aap ThinkInner istemaal kar sakte hain."
+      },
+      "cancel": "Mera account rehne dein",
+      "confirm": "Request bhejein",
+      "received": "Request mil gayi",
+      "receivedText": "Humein {date} ko aap ki delete karne ki request mili. Hamari team us par kaam karegi, aur tab tak aap ThinkInner istemaal kar sakte hain."
+    }
+  },
+  "errors": {
+    "save": "Yeh save nahi ho saka. Apna connection check karein aur dobara koshish karein.",
+    "load": "Aap ki settings load nahi ho sakein."
+  }
+}

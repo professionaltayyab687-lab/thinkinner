@@ -33,8 +33,7 @@
       "en": "English",
       "ur": "اردو",
       "ur-Latn": "Roman Urdu"
-    },
-    "comingSoon": "Urdu and Roman Urdu screens are on their way. We'll save your choice and use it as soon as they're ready."
+    }
   },
   "intents": {
     "title": "What brings you here?",

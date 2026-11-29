@@ -8,13 +8,16 @@ type LanguageStepProps = {
   value: ProfileLocale;
   onChange: (locale: ProfileLocale) => void;
   onNext: () => void;
+  pending: boolean;
+  error: boolean;
 };
 
-export function LanguageStep({ value, onChange, onNext }: LanguageStepProps) {
+/** Choosing a language switches the UI straight away (the parent saves it). */
+export function LanguageStep({ value, onChange, onNext, pending, error }: LanguageStepProps) {
   const t = useTranslations('onboarding');
   return (
     <div className="flex flex-col gap-8">
-      <fieldset className="flex flex-col gap-3">
+      <fieldset className="flex flex-col gap-3" disabled={pending}>
         <legend className="sr-only">{t('language.legend')}</legend>
         {PROFILE_LOCALES.map((locale) => (
           <ChoiceOption
@@ -38,10 +41,12 @@ export function LanguageStep({ value, onChange, onNext }: LanguageStepProps) {
           />
         ))}
       </fieldset>
-      {value === 'en' ? null : (
-        <p className="text-body-sm text-muted-foreground">{t('language.comingSoon')}</p>
-      )}
-      <Button onClick={onNext} className="self-stretch sm:self-start">
+      {error ? (
+        <p role="alert" className="text-body-sm text-error">
+          {t('errors.save')}
+        </p>
+      ) : null}
+      <Button onClick={onNext} disabled={pending} className="self-stretch sm:self-start">
         {t('next')}
       </Button>
     </div>
