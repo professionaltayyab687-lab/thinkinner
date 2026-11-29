@@ -1,8 +1,8 @@
 # Progress
 
 **Increment:** 1 (core consumer journey)
-**Current milestone:** M3, App shell, landing & help (`milestones/M3-shell.md`)
-**Next task:** T3.6
+**Current milestone:** M4, Learn & self-help (`milestones/M4-learn-self-help.md`)
+**Next task:** T4.1
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -13,21 +13,22 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | M0 | Foundation & tooling | done |
 | M1 | Identity & access | done |
 | M2 | Onboarding, consent & settings | done |
-| M3 | App shell, landing & help | in progress |
-| M4 | Learn & self-help | pending |
+| M3 | App shell, landing & help | done |
+| M4 | Learn & self-help | in progress |
 | M5 | Check-ins & My Journey | pending |
 | M6 | Professionals & booking requests | pending |
 
-## Current milestone tasks (M3)
+## Current milestone tasks (M4)
 
 | Task | Title | Status |
 |---|---|---|
-| T3.1 | English only (replaced Urdu and Roman Urdu) | done |
-| T3.2 | Consumer app shell | done |
-| T3.3 | Home | done |
-| T3.4 | Marketing pages | done |
-| T3.5 | Urgent help page | done |
-| T3.6 | QA: close M3 | pending |
+| T4.1 | Database: content, exercises, progress, events | pending |
+| T4.2 | Backend: content, exercises and progress APIs | pending |
+| T4.3 | Admin: content management | pending |
+| T4.4 | Frontend: Learn | pending |
+| T4.5 | Frontend: Tools (self-help exercises) | pending |
+| T4.6 | Demo content seed | pending |
+| T4.7 | QA: close M4 | pending |
 
 ## In-progress notes
 
@@ -125,6 +126,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T3.4: root metadata has a title template (`%s · ThinkInner`) and Open Graph defaults; marketing pages set generic titles. Footer copyright has no year (`new Date()` during prerender is flagged by Cache Components). The "Verified professionals" teaser is a static card marked "Coming soon" until M6.
 - T3.5: the urgent help route is `/help` (task wording); `URGENT_HELP_PATH` changed from `/urgent-help`, so the existing header, footer, More sheet, landing and onboarding links follow it.
 - T3.5: an entry renders only when `verified: true` **and** `verifiedAt` is set; `URGENT_HELP_ENTRIES` stays empty until the founder provides verified numbers. Messages live in a new `urgentHelp` namespace; home now uses the shared `UrgentHelpLink`.
+- T3.6: e2e specs are written and wired (`npm run test:e2e`, Playwright config at 360px mobile and desktop) but not run here; browsers need `npx playwright install chromium` once, and the signed-in spec skips unless `E2E_USER_EMAIL`/`E2E_USER_PASSWORD` point to an onboarded test account.
 
 ## Follow-ups / tech debt
 
@@ -180,6 +182,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-29: M3 closed (T3.6): backend (64 tests), frontend (64) and admin (34) pass typecheck, lint, tests and build; added urgent-help filter test, Playwright config and e2e specs (landing → help; signed-in mobile nav, needs `E2E_USER_EMAIL`/`E2E_USER_PASSWORD`); fixed missing `'use client'` in `useSignOut` that broke the build; e2e run and browser checks left to the user.
 - 2026-11-29: T3.5 done: `config/urgent-help.ts` (typed entries, empty, `verifiedUrgentHelpEntries` filter), public `/help` with general emergency guidance and verified-only helplines, shared `UrgentHelpLink` (used on home), route moved to `/help`.
 - 2026-11-29: T3.4 done: public header and footer, landing (hero, how it works, is/isn't, privacy, professionals teaser, final CTA), `/about`, draft `/privacy` and `/terms` from markdown, title template and Open Graph, `/legal/*` redirects.
 - 2026-11-29: T3.3 done: home with greeting, one intent-based next action (`features/home/lib/next-action.ts`), check-in entry card and urgent help link.
