@@ -1,3 +1,4 @@
+-- Assertions are limited to this file's own `rls-` rows, so they also pass on a seeded database.
 -- RLS for content and progress: drafts are invisible to anon and consumers; lesson progress,
 -- exercise completions and private entries are owner-only; private entries need the opt-in.
 -- Run with `npx supabase test db` (local stack). Everything is rolled back.
@@ -55,19 +56,30 @@ set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 
 select results_eq(
-  $$select slug from public.lessons order by slug$$,
+  $$select slug from public.lessons where slug like 'rls-%' order by slug$$,
   $$values ('rls-published'::text)$$,
   'anon sees only published lessons'
 );
 
 select results_eq(
-  $$select slug from public.exercises$$,
+  $$select slug from public.exercises where slug like 'rls-%'$$,
   $$values ('rls-reflection'::text)$$,
   'anon sees only published exercises'
 );
 
-select is_empty($$select 1 from public.private_entries$$, 'anon cannot read private entries');
-select is_empty($$select 1 from public.lesson_progress$$, 'anon cannot read lesson progress');
+-- anon has no grant on these tables at all, so the query itself is refused.
+select throws_ok(
+  $$select 1 from public.private_entries$$,
+  '42501',
+  null,
+  'anon cannot read private entries'
+);
+select throws_ok(
+  $$select 1 from public.lesson_progress$$,
+  '42501',
+  null,
+  'anon cannot read lesson progress'
+);
 
 -- User A ----------------------------------------------------------------------
 
