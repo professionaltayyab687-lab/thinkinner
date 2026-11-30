@@ -1,13 +1,28 @@
 import type { Metadata } from 'next';
-import { BookOpenIcon } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 
-import { PlaceholderPage, placeholderTitle } from '@/components/layout/placeholder-page';
+import { fetchLessons, fetchTopics, LearnErrorView, LearnHomeView } from '@/features/learn';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: await placeholderTitle('learn') };
+  const t = await getTranslations('learn');
+  return { title: t('title') };
 }
 
-/** Placeholder until the learn feature lands. */
-export default function LearnRoute() {
-  return <PlaceholderPage page="learn" icon={BookOpenIcon} />;
+export default async function LearnRoute({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { q: rawQ } = await searchParams;
+  const q = typeof rawQ === 'string' ? rawQ.trim().slice(0, 100) || undefined : undefined;
+
+  try {
+    const [topics, results] = await Promise.all([
+      fetchTopics(),
+      q ? fetchLessons({ q }) : Promise.resolve(null),
+    ]);
+    return <LearnHomeView topics={topics} q={q} results={results} />;
+  } catch {
+    return <LearnErrorView />;
+  }
 }

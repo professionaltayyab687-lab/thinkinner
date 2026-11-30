@@ -4,5 +4,9 @@
   "meta": {
     "title": "ThinkInner",
     "description": "Understand yourself. Build within."
+  },
+  "demo": {
+    "badge": "DEMO",
+    "label": "Demo content"
   }
 }

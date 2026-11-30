@@ -1,0 +1,45 @@
+{
+  "title": "Learn",
+  "description": "Short lessons about thoughts, feelings and everyday wellbeing. Read at your own pace.",
+  "demoBadge": "DEMO",
+  "demoNote": "Example content for testing. It has not been reviewed by a professional.",
+  "topics": {
+    "heading": "Topics",
+    "emptyTitle": "No topics yet",
+    "emptyDescription": "We are still preparing the first lessons. They will appear here once they are published."
+  },
+  "search": {
+    "label": "Search lessons",
+    "placeholder": "For example, sleep",
+    "submit": "Search",
+    "clear": "Clear search",
+    "resultsHeading": "Lessons matching “{q}”",
+    "emptyTitle": "No lessons match your search",
+    "emptyDescription": "Try a shorter word, or browse the topics instead."
+  },
+  "topic": {
+    "back": "All topics",
+    "lessonsHeading": "Lessons",
+    "emptyTitle": "No lessons in this topic yet",
+    "emptyDescription": "Lessons will appear here once they are published. In the meantime, try another topic.",
+    "browseTopics": "Browse topics"
+  },
+  "lesson": {
+    "metaTitle": "Lesson",
+    "readingTime": "{minutes, plural, one {# min read} other {# min read}}",
+    "completed": "Completed",
+    "markComplete": "Mark as complete",
+    "markedComplete": "You've completed this lesson",
+    "completeError": "We couldn't save this. Check your connection and try again.",
+    "progressError": "We couldn't load your progress right now.",
+    "exercisesHeading": "Try it out",
+    "exercisesDescription": "Practise what you just read with a short exercise.",
+    "openExercise": "Open exercise",
+    "minutes": "{minutes, plural, one {# min} other {# min}}",
+    "backToTopic": "Back to {topic}"
+  },
+  "errors": {
+    "loadTitle": "We couldn't load this right now",
+    "loadDescription": "Check your connection and try again in a moment."
+  }
+}

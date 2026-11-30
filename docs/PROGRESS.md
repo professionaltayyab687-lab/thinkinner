@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M4, Learn & self-help (`milestones/M4-learn-self-help.md`)
-**Next task:** T4.4
+**Next task:** T4.5
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -25,7 +25,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T4.1 | Database: content, exercises, progress, events | done |
 | T4.2 | Backend: content, exercises and progress APIs | done |
 | T4.3 | Admin: content management | done |
-| T4.4 | Frontend: Learn | pending |
+| T4.4 | Frontend: Learn | done |
 | T4.5 | Frontend: Tools (self-help exercises) | pending |
 | T4.6 | Demo content seed | pending |
 | T4.7 | QA: close M4 | pending |
@@ -137,6 +137,9 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T4.3: markdown preview is a small built-in renderer (headings, paragraphs, lists, bold, italic; React text only) because `react-markdown` is approved for the frontend only. The consumer app renders the full markdown.
 - T4.3: routes `/content/lessons(/new|/:id)` and `/content/exercises(/new|/:id)`, nav items for platform admins only. Publish, archive and delete use `ConfirmDialog`; submit and restore run directly. Status actions are disabled while the form has unsaved changes. Read-only form (with a note) for published and archived items.
 - T4.3: linked exercises are picked from the first 100 admin exercises (any status) by ticking, in tick order. The reviewer shows as a short user id (no user lookup endpoint yet). Shared `StatusBadge` (components/shared) and `NativeSelect` (components/ui) added.
+- T4.4: `react-markdown` was already installed (T3.4). Lessons render with `skipHtml` and images dropped (text-only lessons for now). Public content is fetched in server components with no token; progress (`GET /me/lesson-progress`) and completion (`PUT`, optimistic) run client-side with TanStack Query.
+- T4.4: search submits `?q=` with `next/form` (works without JavaScript) and lists up to 100 matches; topic pages list up to 100 lessons (no pagination yet). Page titles are generic ("Learn", "Lesson") so a browser tab never shows what someone is reading. Opening a lesson does not record `started`; only completion is shown.
+- T4.4: DEMO lessons also show an info alert: "Example content for testing. It has not been reviewed by a professional."
 
 ## Follow-ups / tech debt
 
@@ -192,6 +195,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-30: T4.4 done: `features/learn`: `/learn` (topic grid and title search), `/learn/[topic]` (lessons with reading time and completion), `/learn/lesson/[slug]` (markdown at reading width, Mark as complete, linked exercises, DEMO badge); `learn` namespace; shared `DemoBadge`.
 - 2026-11-30: T4.3 done: admin `features/content`: lessons and exercises lists (status, topic/type, demo, title filters in the URL), editors with markdown preview, linked exercises and per-type step editor, editorial actions with confirmation, DEMO toggle, reviewer and dates; nav entries.
 - 2026-11-30: T4.2 done: content (topics, lessons, editorial state machine), exercises (per-type step schemas) and progress (lesson progress, completions, private entries, activity events) modules; public, `/me` and `/admin` routes; migration pushed and types regenerated.
 - 2026-11-30: T4.1 done: `content` migration (topics, lessons, exercises, lesson_exercises, lesson_progress, exercise_completions, private_entries, activity_events; RLS, grants); not pushed yet.
