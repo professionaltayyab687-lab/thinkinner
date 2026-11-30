@@ -6,6 +6,7 @@ import { RequireRole } from '@/app/routes/require-role';
 import { AdminLayout } from '@/components/layout/admin-layout';
 import { ADMIN_ROLES, authRoutes } from '@/features/auth';
 import { auditRoutes } from '@/features/audit';
+import { contentRoutes } from '@/features/content';
 import { dashboardRoutes } from '@/features/dashboard';
 import { usersRoutes } from '@/features/users';
 
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
         ErrorBoundary: RouteErrorPage,
         children: [
           ...dashboardRoutes,
+          ...contentRoutes,
           ...usersRoutes,
           ...auditRoutes,
           { path: '*', Component: NotFoundPage },

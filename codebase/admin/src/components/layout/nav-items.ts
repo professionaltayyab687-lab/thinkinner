@@ -1,5 +1,7 @@
 import {
+  BookOpenIcon,
   LayoutDashboardIcon,
+  ListChecksIcon,
   ScrollTextIcon,
   UsersIcon,
   type LucideIcon,
@@ -18,6 +20,8 @@ export type NavItem = {
 /** Sidebar destinations. Features add theirs here as they land. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboardIcon },
+  { to: '/content/lessons', label: 'Lessons', icon: BookOpenIcon, roles: ['platform_admin'] },
+  { to: '/content/exercises', label: 'Exercises', icon: ListChecksIcon, roles: ['platform_admin'] },
   { to: '/users', label: 'Users', icon: UsersIcon, roles: ['platform_admin'] },
   { to: '/audit-log', label: 'Audit log', icon: ScrollTextIcon, roles: ['platform_admin'] },
 ];

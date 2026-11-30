@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M4, Learn & self-help (`milestones/M4-learn-self-help.md`)
-**Next task:** T4.3
+**Next task:** T4.4
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -24,7 +24,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 |---|---|---|
 | T4.1 | Database: content, exercises, progress, events | done |
 | T4.2 | Backend: content, exercises and progress APIs | done |
-| T4.3 | Admin: content management | pending |
+| T4.3 | Admin: content management | done |
 | T4.4 | Frontend: Learn | pending |
 | T4.5 | Frontend: Tools (self-help exercises) | pending |
 | T4.6 | Demo content seed | pending |
@@ -134,6 +134,9 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T4.2: editorial actions: submit (draft→in_review), publish (in_review→published, sets reviewer, reviewed_at, published_at), archive (draft/in_review/published→archived), restore (archived→draft, extra action so archived content can be edited again). Edits only in draft/in_review; soft delete (`DELETE /admin/lessons/:id`) only when not published. Every create, update, action and delete is audited (`lesson.published` etc.). Updates are guarded by the expected status (409 on a concurrent change).
 - T4.2: exercise `type` cannot change after creation; steps: breathing = 2–8 phases `{phase, seconds, instruction}`, grounding = 1–10 `{title, instruction, count?}`, reflection = 1–10 `{prompt, hint?}`, thought record = exactly the six fields `situation, thought, feeling, evidenceFor, evidenceAgainst, balancedThought` once each `{field, prompt, hint?}`.
 - T4.2: extra `/me` reads for the apps: `GET /me/lesson-progress` (all rows) and `GET /me/exercise-completions` (count and last time per exercise). Completing a lesson is never undone by `started`; `lesson_completed` is recorded once, `exercise_completed` on every completion. Private entries: reflection `{answers:[{prompt, answer}]}`, thought record (six string fields), at least one non-empty answer; a linked exercise must be published and of the matching type. New error code `PRIVATE_ENTRIES_DISABLED` (422); FK violation 23503 now maps to 422.
+- T4.3: markdown preview is a small built-in renderer (headings, paragraphs, lists, bold, italic; React text only) because `react-markdown` is approved for the frontend only. The consumer app renders the full markdown.
+- T4.3: routes `/content/lessons(/new|/:id)` and `/content/exercises(/new|/:id)`, nav items for platform admins only. Publish, archive and delete use `ConfirmDialog`; submit and restore run directly. Status actions are disabled while the form has unsaved changes. Read-only form (with a note) for published and archived items.
+- T4.3: linked exercises are picked from the first 100 admin exercises (any status) by ticking, in tick order. The reviewer shows as a short user id (no user lookup endpoint yet). Shared `StatusBadge` (components/shared) and `NativeSelect` (components/ui) added.
 
 ## Follow-ups / tech debt
 
@@ -189,6 +192,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-30: T4.3 done: admin `features/content`: lessons and exercises lists (status, topic/type, demo, title filters in the URL), editors with markdown preview, linked exercises and per-type step editor, editorial actions with confirmation, DEMO toggle, reviewer and dates; nav entries.
 - 2026-11-30: T4.2 done: content (topics, lessons, editorial state machine), exercises (per-type step schemas) and progress (lesson progress, completions, private entries, activity events) modules; public, `/me` and `/admin` routes; migration pushed and types regenerated.
 - 2026-11-30: T4.1 done: `content` migration (topics, lessons, exercises, lesson_exercises, lesson_progress, exercise_completions, private_entries, activity_events; RLS, grants); not pushed yet.
 - 2026-11-29: M3 closed (T3.6): backend (64 tests), frontend (64) and admin (34) pass typecheck, lint, tests and build; added urgent-help filter test, Playwright config and e2e specs (landing → help; signed-in mobile nav, needs `E2E_USER_EMAIL`/`E2E_USER_PASSWORD`); fixed missing `'use client'` in `useSignOut` that broke the build; e2e run and browser checks left to the user.
