@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M4, Learn & self-help (`milestones/M4-learn-self-help.md`)
-**Next task:** T4.1
+**Next task:** T4.2
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -22,7 +22,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 
 | Task | Title | Status |
 |---|---|---|
-| T4.1 | Database: content, exercises, progress, events | pending |
+| T4.1 | Database: content, exercises, progress, events | done |
 | T4.2 | Backend: content, exercises and progress APIs | pending |
 | T4.3 | Admin: content management | pending |
 | T4.4 | Frontend: Learn | pending |
@@ -127,6 +127,9 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T3.5: the urgent help route is `/help` (task wording); `URGENT_HELP_PATH` changed from `/urgent-help`, so the existing header, footer, More sheet, landing and onboarding links follow it.
 - T3.5: an entry renders only when `verified: true` **and** `verifiedAt` is set; `URGENT_HELP_ENTRIES` stays empty until the founder provides verified numbers. Messages live in a new `urgentHelp` namespace; home now uses the shared `UrgentHelpLink`.
 - T3.6: e2e specs are written and wired (`npm run test:e2e`, Playwright config at 360px mobile and desktop) but not run here; browsers need `npx playwright install chromium` once, and the signed-in spec skips unless `E2E_USER_EMAIL`/`E2E_USER_PASSWORD` point to an onboarded test account.
+- T4.1: topics have no status and are always public; slugs are lowercase kebab-case. `lesson_exercises` has a `sort_order` and is public only when both sides are published. Lessons and exercises have no delete policy (soft delete via `deleted_at`).
+- T4.1: `private_entries` insert policy also requires `profiles.save_private_entries`, so the database refuses storage when opted out; no update policy (entries are not edited). `exercise_id` is nullable (`on delete set null`).
+- T4.1: `activity_events.type` allows only `lesson_completed` and `exercise_completed`; M5 widens the check. Admin content writes go through the user-scoped client (platform_admin RLS policies), not the service client.
 
 ## Follow-ups / tech debt
 
@@ -182,6 +185,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-30: T4.1 done: `content` migration (topics, lessons, exercises, lesson_exercises, lesson_progress, exercise_completions, private_entries, activity_events; RLS, grants); not pushed yet.
 - 2026-11-29: M3 closed (T3.6): backend (64 tests), frontend (64) and admin (34) pass typecheck, lint, tests and build; added urgent-help filter test, Playwright config and e2e specs (landing → help; signed-in mobile nav, needs `E2E_USER_EMAIL`/`E2E_USER_PASSWORD`); fixed missing `'use client'` in `useSignOut` that broke the build; e2e run and browser checks left to the user.
 - 2026-11-29: T3.5 done: `config/urgent-help.ts` (typed entries, empty, `verifiedUrgentHelpEntries` filter), public `/help` with general emergency guidance and verified-only helplines, shared `UrgentHelpLink` (used on home), route moved to `/help`.
 - 2026-11-29: T3.4 done: public header and footer, landing (hero, how it works, is/isn't, privacy, professionals teaser, final CTA), `/about`, draft `/privacy` and `/terms` from markdown, title template and Open Graph, `/legal/*` redirects.
