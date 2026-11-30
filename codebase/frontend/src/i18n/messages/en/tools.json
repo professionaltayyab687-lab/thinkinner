@@ -1,0 +1,82 @@
+{
+  "title": "Tools",
+  "description": "Guided exercises you can use on your own, at your own pace. You can stop whenever you need.",
+  "exerciseMetaTitle": "Exercise",
+  "types": {
+    "breathing": "Breathing",
+    "grounding": "Grounding",
+    "reflection": "Reflection",
+    "thought_record": "Thought record"
+  },
+  "minutes": "{minutes, plural, one {About # min} other {About # min}}",
+  "practised": "{count, plural, one {You've practised this once} other {You've practised this # times}}",
+  "emptyTitle": "No tools yet",
+  "emptyDescription": "The first self-help exercises are still being written. They will appear here when they are ready.",
+  "backHome": "Back to home",
+  "demoNote": "Example content for testing. It has not been reviewed by a professional.",
+  "errors": {
+    "loadTitle": "We couldn't load this right now",
+    "loadDescription": "Check your connection and try again in a moment.",
+    "complete": "We couldn't save that you finished. Check your connection and try again.",
+    "save": "We couldn't save this. Check your connection and try again. Your writing is still here."
+  },
+  "runner": {
+    "intro": "Try one small step. You can stop whenever you need.",
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Continue",
+    "exit": "Exit",
+    "exitLabel": "Exit this exercise",
+    "paused": "Paused. Continue whenever you're ready.",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "stepOf": "Step {current} of {total}",
+    "doneTitle": "Well done for taking this time",
+    "doneDescription": "You can come back to this exercise whenever it feels useful.",
+    "again": "Do it again",
+    "backToTools": "Back to tools",
+    "recording": "Saving…"
+  },
+  "breathing": {
+    "chooseDuration": "How long would you like to practise?",
+    "durationOption": "{minutes, plural, one {# minute} other {# minutes}}",
+    "phase": {
+      "inhale": "Breathe in",
+      "hold": "Hold",
+      "exhale": "Breathe out",
+      "rest": "Rest"
+    },
+    "secondsLeft": "{seconds, plural, one {# second} other {# seconds}}",
+    "timeLeft": "Time left: {time}",
+    "stop": "Stop",
+    "cycle": "This pattern repeats until the time is up:",
+    "reducedMotion": "Animation is off because your device asks for reduced motion. Follow the words and the count instead."
+  },
+  "grounding": {
+    "count": "{count, plural, one {Notice # thing} other {Notice # things}}"
+  },
+  "writing": {
+    "answerLabel": "Your answer (optional)",
+    "notSavedNote": "What you write here stays on this screen. It is not saved or sent anywhere.",
+    "saveTitle": "Keep this in your private notes?",
+    "saveDescription": "Only you can read your private notes, and you can delete them at any time.",
+    "save": "Save to private notes",
+    "finishWithoutSaving": "Finish without saving",
+    "saved": "Saved to your private notes.",
+    "offTitle": "Private notes are off",
+    "offDescription": "Your writing will not be saved. If you would like to keep entries like this, you can turn on private notes in Settings.",
+    "openSettings": "Open Settings",
+    "nothingToSave": "Write at least one answer to save it."
+  },
+  "thoughtRecord": {
+    "fields": {
+      "situation": "Situation",
+      "thought": "Thought",
+      "feeling": "Feeling",
+      "evidenceFor": "Evidence for",
+      "evidenceAgainst": "Evidence against",
+      "balancedThought": "Balanced thought"
+    }
+  }
+}

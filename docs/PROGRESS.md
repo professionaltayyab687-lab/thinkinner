@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M4, Learn & self-help (`milestones/M4-learn-self-help.md`)
-**Next task:** T4.5
+**Next task:** T4.6
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -26,7 +26,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T4.2 | Backend: content, exercises and progress APIs | done |
 | T4.3 | Admin: content management | done |
 | T4.4 | Frontend: Learn | done |
-| T4.5 | Frontend: Tools (self-help exercises) | pending |
+| T4.5 | Frontend: Tools (self-help exercises) | done |
 | T4.6 | Demo content seed | pending |
 | T4.7 | QA: close M4 | pending |
 
@@ -140,6 +140,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T4.4: `react-markdown` was already installed (T3.4). Lessons render with `skipHtml` and images dropped (text-only lessons for now). Public content is fetched in server components with no token; progress (`GET /me/lesson-progress`) and completion (`PUT`, optimistic) run client-side with TanStack Query.
 - T4.4: search submits `?q=` with `next/form` (works without JavaScript) and lists up to 100 matches; topic pages list up to 100 lessons (no pagination yet). Page titles are generic ("Learn", "Lesson") so a browser tab never shows what someone is reading. Opening a lesson does not record `started`; only completion is shown.
 - T4.4: DEMO lessons also show an info alert: "Example content for testing. It has not been reviewed by a professional."
+- T4.5: the feature folder is `features/self-help` (existing placeholder) with the `tools` message namespace. Pause hides the content but keeps it mounted, so nothing typed is lost. Breathing Stop returns to the duration choice without recording a completion; the timer finishing records it. The circle grows/shrinks with fixed scale classes and a 1s linear transition (no arbitrary values); reduced motion shows phase name and countdown only.
+- T4.5: writing stays in component state and is sent only when private notes are on and the user presses Save (at least one non-empty answer); with notes off a note links to Settings and nothing is sent. Finishing records a completion with no text. Practised count uses the voice guide wording ("You've practised this 3 times"), no streaks. Saved entries in My Journey (list and delete) remain for M5.
 
 ## Follow-ups / tech debt
 
@@ -195,6 +197,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-30: T4.5 done: `features/self-help`: `/tools` list (type, time, DEMO, practised count) and `/tools/[slug]` runner with breathing (duration choice, paced circle or reduced-motion countdown, pause, stop), grounding (one step per screen), reflection and thought record (save only with private notes on), exit/pause controls, urgent help link; completion recorded; `tools` namespace.
 - 2026-11-30: T4.4 done: `features/learn`: `/learn` (topic grid and title search), `/learn/[topic]` (lessons with reading time and completion), `/learn/lesson/[slug]` (markdown at reading width, Mark as complete, linked exercises, DEMO badge); `learn` namespace; shared `DemoBadge`.
 - 2026-11-30: T4.3 done: admin `features/content`: lessons and exercises lists (status, topic/type, demo, title filters in the URL), editors with markdown preview, linked exercises and per-type step editor, editorial actions with confirmation, DEMO toggle, reviewer and dates; nav entries.
 - 2026-11-30: T4.2 done: content (topics, lessons, editorial state machine), exercises (per-type step schemas) and progress (lesson progress, completions, private entries, activity events) modules; public, `/me` and `/admin` routes; migration pushed and types regenerated.

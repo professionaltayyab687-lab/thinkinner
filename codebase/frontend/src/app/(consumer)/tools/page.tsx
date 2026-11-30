@@ -1,13 +1,19 @@
 import type { Metadata } from 'next';
-import { ListChecksIcon } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 
-import { PlaceholderPage, placeholderTitle } from '@/components/layout/placeholder-page';
+import { fetchExercises, ToolsErrorView, ToolsListView } from '@/features/self-help';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: await placeholderTitle('tools') };
+  const t = await getTranslations('tools');
+  return { title: t('title') };
 }
 
-/** Placeholder until the tools feature lands. */
-export default function ToolsRoute() {
-  return <PlaceholderPage page="tools" icon={ListChecksIcon} />;
+export default async function ToolsRoute() {
+  let exercises;
+  try {
+    exercises = await fetchExercises();
+  } catch {
+    return <ToolsErrorView />;
+  }
+  return <ToolsListView exercises={exercises} />;
 }
