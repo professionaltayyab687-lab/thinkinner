@@ -7,6 +7,7 @@ export const ERROR_CODES = {
   conflict: 'CONFLICT',
   unprocessable: 'UNPROCESSABLE',
   consentRequired: 'CONSENT_REQUIRED',
+  privateEntriesDisabled: 'PRIVATE_ENTRIES_DISABLED',
   rateLimited: 'RATE_LIMITED',
   internal: 'INTERNAL_ERROR',
   serviceUnavailable: 'SERVICE_UNAVAILABLE',

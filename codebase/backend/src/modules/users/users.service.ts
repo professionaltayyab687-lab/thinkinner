@@ -135,3 +135,8 @@ export async function grantRoleByEmail(
   await grantRoleAsService(userId, role, grantedBy);
   return { userId };
 }
+
+/** Whether the caller has turned on saving private entries (reflections, thought records). */
+export async function isPrivateEntriesEnabled(ctx: RequestContext): Promise<boolean> {
+  return (await getProfile(ctx.db, ctx.userId)).savePrivateEntries;
+}

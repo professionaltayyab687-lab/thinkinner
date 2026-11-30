@@ -1,0 +1,131 @@
+import { PrivateEntriesDisabledError, UnprocessableError } from '../../shared/errors/app-error.js';
+import { decodeCursor, toPage } from '../../shared/http/cursor.js';
+import type { RequestContext } from '../../shared/types/request-context.js';
+import type { PageRequest } from '../../shared/validation/pagination.js';
+import { assertLessonPublished } from '../content/index.js';
+import { getPublishedExerciseType } from '../exercises/index.js';
+import { isPrivateEntriesEnabled } from '../users/index.js';
+import {
+  deletePrivateEntry,
+  findLessonProgress,
+  insertActivityEvent,
+  insertExerciseCompletion,
+  insertPrivateEntry,
+  listExerciseCompletions,
+  listLessonProgress,
+  listPrivateEntries,
+  upsertLessonProgress,
+} from './progress.repository.js';
+import type {
+  ActivityEventInput,
+  ExerciseCompletion,
+  ExerciseCompletionSummary,
+  LessonProgress,
+  LessonProgressStatus,
+  PrivateEntry,
+  PrivateEntryInput,
+  PrivateEntryKind,
+} from './progress.types.js';
+
+// Ownership: every function works on ctx.userId only, through the user-scoped client (RLS).
+
+/** Records a journey event (type, reference, time; never free text). */
+export async function recordActivity(ctx: RequestContext, event: ActivityEventInput): Promise<void> {
+  await insertActivityEvent(ctx.db, ctx.userId, event);
+}
+
+export async function getMyLessonProgress(ctx: RequestContext): Promise<LessonProgress[]> {
+  return listLessonProgress(ctx.db, ctx.userId);
+}
+
+/**
+ * Marks a published lesson started or completed. Completion is never undone by a later
+ * `started`, and the `lesson_completed` event is recorded once, on the first completion.
+ */
+export async function setLessonProgress(
+  ctx: RequestContext,
+  lessonId: string,
+  status: LessonProgressStatus,
+): Promise<LessonProgress> {
+  await assertLessonPublished(lessonId);
+  const current = await findLessonProgress(ctx.db, ctx.userId, lessonId);
+  if (current?.status === 'completed') return current;
+  if (current && status === 'started') return current;
+
+  const completedAt = status === 'completed' ? new Date().toISOString() : null;
+  const progress = await upsertLessonProgress(ctx.db, ctx.userId, lessonId, status, completedAt);
+  if (status === 'completed') {
+    await recordActivity(ctx, { type: 'lesson_completed', refType: 'lesson', refId: lessonId });
+  }
+  return progress;
+}
+
+export async function completeExercise(
+  ctx: RequestContext,
+  exerciseId: string,
+): Promise<ExerciseCompletion> {
+  await getPublishedExerciseType(exerciseId);
+  const completion = await insertExerciseCompletion(ctx.db, ctx.userId, exerciseId);
+  await recordActivity(ctx, { type: 'exercise_completed', refType: 'exercise', refId: exerciseId });
+  return completion;
+}
+
+/** One summary per exercise the caller has completed, most recent first. */
+export async function getMyExerciseCompletions(
+  ctx: RequestContext,
+): Promise<ExerciseCompletionSummary[]> {
+  const rows = await listExerciseCompletions(ctx.db, ctx.userId);
+  const byExercise = new Map<string, ExerciseCompletionSummary>();
+  for (const row of rows) {
+    const summary = byExercise.get(row.exerciseId);
+    if (summary) {
+      summary.count += 1;
+    } else {
+      byExercise.set(row.exerciseId, {
+        exerciseId: row.exerciseId,
+        count: 1,
+        lastCompletedAt: row.completedAt,
+      });
+    }
+  }
+  return [...byExercise.values()];
+}
+
+/** Which entry kind each exercise type saves; other types save nothing. */
+const KIND_FOR_TYPE: Record<string, PrivateEntryKind | undefined> = {
+  reflection: 'reflection',
+  thought_record: 'thought_record',
+};
+
+/**
+ * Saves a reflection or thought record. Only with the caller's opt-in (422
+ * PRIVATE_ENTRIES_DISABLED otherwise); RLS enforces the same rule.
+ */
+export async function createPrivateEntry(
+  ctx: RequestContext,
+  input: PrivateEntryInput,
+): Promise<PrivateEntry> {
+  if (!(await isPrivateEntriesEnabled(ctx))) throw new PrivateEntriesDisabledError();
+  if (input.exerciseId) {
+    const type = await getPublishedExerciseType(input.exerciseId);
+    if (KIND_FOR_TYPE[type] !== input.kind) {
+      throw new UnprocessableError('This exercise does not save this kind of entry');
+    }
+  }
+  return insertPrivateEntry(ctx.db, ctx.userId, input);
+}
+
+export async function listPrivateEntryPage(
+  ctx: RequestContext,
+  filters: { kind?: PrivateEntryKind | undefined },
+  page: PageRequest,
+): Promise<{ items: PrivateEntry[]; nextCursor: string | null }> {
+  const after = page.cursor ? decodeCursor(page.cursor) : null;
+  const rows = await listPrivateEntries(ctx.db, ctx.userId, filters, { limit: page.limit, after });
+  return toPage(rows, page.limit, (row) => ({ at: row.createdAt, id: row.id }));
+}
+
+/** Deleting is always allowed, even after saving was turned off. */
+export async function removePrivateEntry(ctx: RequestContext, id: string): Promise<void> {
+  await deletePrivateEntry(ctx.db, ctx.userId, id);
+}

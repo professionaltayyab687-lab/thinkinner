@@ -46,8 +46,8 @@ Browser ──► admin (React SPA, :5173) ───┘                 │
 | `consent` | Consent versions and user consent records |
 | `audit` | Audit log writing and reading |
 | `content` | Topics and lessons, editorial workflow |
-| `exercises` | Self-help exercises and private entries |
-| `progress` | Lesson progress, activity events, My Journey summary |
+| `exercises` | Self-help exercises, step schemas per type, editorial workflow |
+| `progress` | Lesson progress, exercise completions, private entries, activity events, My Journey summary |
 | `checkins` | Check-ins |
 | `professionals` | Professional profiles, verification, availability |
 | `bookings` | Booking requests and their lifecycle |

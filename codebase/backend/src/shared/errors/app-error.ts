@@ -86,3 +86,10 @@ export class ConsentRequiredError extends AppError {
     super({ status: 422, code: ERROR_CODES.consentRequired, message });
   }
 }
+
+/** 422 when the caller tries to save a private entry without having turned saving on. */
+export class PrivateEntriesDisabledError extends AppError {
+  constructor(message = 'Turn on saving private notes in Settings first') {
+    super({ status: 422, code: ERROR_CODES.privateEntriesDisabled, message });
+  }
+}

@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M4, Learn & self-help (`milestones/M4-learn-self-help.md`)
-**Next task:** T4.2
+**Next task:** T4.3
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -23,7 +23,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | Task | Title | Status |
 |---|---|---|
 | T4.1 | Database: content, exercises, progress, events | done |
-| T4.2 | Backend: content, exercises and progress APIs | pending |
+| T4.2 | Backend: content, exercises and progress APIs | done |
 | T4.3 | Admin: content management | pending |
 | T4.4 | Frontend: Learn | pending |
 | T4.5 | Frontend: Tools (self-help exercises) | pending |
@@ -130,6 +130,10 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T4.1: topics have no status and are always public; slugs are lowercase kebab-case. `lesson_exercises` has a `sort_order` and is public only when both sides are published. Lessons and exercises have no delete policy (soft delete via `deleted_at`).
 - T4.1: `private_entries` insert policy also requires `profiles.save_private_entries`, so the database refuses storage when opted out; no update policy (entries are not edited). `exercise_id` is nullable (`on delete set null`).
 - T4.1: `activity_events.type` allows only `lesson_completed` and `exercise_completed`; M5 widens the check. Admin content writes go through the user-scoped client (platform_admin RLS policies), not the service client.
+- T4.2: public catalogue routes (`/topics`, `/topics/:slug`, `/lessons`, `/lessons/:slug`, `/exercises`, `/exercises/:slug`) read with a new shared `anonClient`, so drafts never show even to a signed-in admin. `GET /topics/:slug` added for the topic page. Lessons and exercises list oldest-published first; unknown `?topic` gives 404.
+- T4.2: editorial actions: submit (draft→in_review), publish (in_review→published, sets reviewer, reviewed_at, published_at), archive (draft/in_review/published→archived), restore (archived→draft, extra action so archived content can be edited again). Edits only in draft/in_review; soft delete (`DELETE /admin/lessons/:id`) only when not published. Every create, update, action and delete is audited (`lesson.published` etc.). Updates are guarded by the expected status (409 on a concurrent change).
+- T4.2: exercise `type` cannot change after creation; steps: breathing = 2–8 phases `{phase, seconds, instruction}`, grounding = 1–10 `{title, instruction, count?}`, reflection = 1–10 `{prompt, hint?}`, thought record = exactly the six fields `situation, thought, feeling, evidenceFor, evidenceAgainst, balancedThought` once each `{field, prompt, hint?}`.
+- T4.2: extra `/me` reads for the apps: `GET /me/lesson-progress` (all rows) and `GET /me/exercise-completions` (count and last time per exercise). Completing a lesson is never undone by `started`; `lesson_completed` is recorded once, `exercise_completed` on every completion. Private entries: reflection `{answers:[{prompt, answer}]}`, thought record (six string fields), at least one non-empty answer; a linked exercise must be published and of the matching type. New error code `PRIVATE_ENTRIES_DISABLED` (422); FK violation 23503 now maps to 422.
 
 ## Follow-ups / tech debt
 
@@ -185,6 +189,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-30: T4.2 done: content (topics, lessons, editorial state machine), exercises (per-type step schemas) and progress (lesson progress, completions, private entries, activity events) modules; public, `/me` and `/admin` routes; migration pushed and types regenerated.
 - 2026-11-30: T4.1 done: `content` migration (topics, lessons, exercises, lesson_exercises, lesson_progress, exercise_completions, private_entries, activity_events; RLS, grants); not pushed yet.
 - 2026-11-29: M3 closed (T3.6): backend (64 tests), frontend (64) and admin (34) pass typecheck, lint, tests and build; added urgent-help filter test, Playwright config and e2e specs (landing → help; signed-in mobile nav, needs `E2E_USER_EMAIL`/`E2E_USER_PASSWORD`); fixed missing `'use client'` in `useSignOut` that broke the build; e2e run and browser checks left to the user.
 - 2026-11-29: T3.5 done: `config/urgent-help.ts` (typed entries, empty, `verifiedUrgentHelpEntries` filter), public `/help` with general emergency guidance and verified-only helplines, shared `UrgentHelpLink` (used on home), route moved to `/help`.
