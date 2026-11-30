@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { SquareIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -48,21 +48,26 @@ export function BreathingExercise({
   const [elapsed, setElapsed] = useState(0);
   const total = minutes * 60;
 
+  // Seconds so far, kept in a ref so the interval can decide when the session ends.
+  const elapsedRef = useRef(0);
+
   useEffect(() => {
     if (!running || paused) return;
-    const timer = window.setInterval(() => setElapsed((s) => s + 1), 1000);
+    const timer = window.setInterval(() => {
+      elapsedRef.current += 1;
+      setElapsed(elapsedRef.current);
+      if (elapsedRef.current >= total) {
+        window.clearInterval(timer);
+        setRunning(false);
+        onRunningChange(false);
+        onFinish();
+      }
+    }, 1000);
     return () => window.clearInterval(timer);
-  }, [running, paused]);
-
-  useEffect(() => {
-    if (running && elapsed >= total) {
-      setRunning(false);
-      onRunningChange(false);
-      onFinish();
-    }
-  }, [running, elapsed, total, onFinish, onRunningChange]);
+  }, [running, paused, total, onFinish, onRunningChange]);
 
   function start() {
+    elapsedRef.current = 0;
     setElapsed(0);
     setRunning(true);
     onRunningChange(true);
@@ -71,6 +76,7 @@ export function BreathingExercise({
   function stop() {
     setRunning(false);
     onRunningChange(false);
+    elapsedRef.current = 0;
     setElapsed(0);
   }
 

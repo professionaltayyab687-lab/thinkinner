@@ -1,8 +1,8 @@
 # Progress
 
 **Increment:** 1 (core consumer journey)
-**Current milestone:** M4, Learn & self-help (`milestones/M4-learn-self-help.md`)
-**Next task:** T4.7
+**Current milestone:** M5, Check-ins & My Journey (`milestones/M5-checkins-journey.md`)
+**Next task:** T5.1
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -14,21 +14,19 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | M1 | Identity & access | done |
 | M2 | Onboarding, consent & settings | done |
 | M3 | App shell, landing & help | done |
-| M4 | Learn & self-help | in progress |
-| M5 | Check-ins & My Journey | pending |
+| M4 | Learn & self-help | done |
+| M5 | Check-ins & My Journey | in progress |
 | M6 | Professionals & booking requests | pending |
 
-## Current milestone tasks (M4)
+## Current milestone tasks (M5)
 
 | Task | Title | Status |
 |---|---|---|
-| T4.1 | Database: content, exercises, progress, events | done |
-| T4.2 | Backend: content, exercises and progress APIs | done |
-| T4.3 | Admin: content management | done |
-| T4.4 | Frontend: Learn | done |
-| T4.5 | Frontend: Tools (self-help exercises) | done |
-| T4.6 | Demo content seed | done |
-| T4.7 | QA: close M4 | pending |
+| T5.1 | Database: check-ins | pending |
+| T5.2 | Backend: check-ins and journey | pending |
+| T5.3 | Frontend: check-in flow | pending |
+| T5.4 | Frontend: My Journey and home update | pending |
+| T5.5 | QA: close M5 | pending |
 
 ## In-progress notes
 
@@ -143,8 +141,18 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T4.5: the feature folder is `features/self-help` (existing placeholder) with the `tools` message namespace. Pause hides the content but keeps it mounted, so nothing typed is lost. Breathing Stop returns to the duration choice without recording a completion; the timer finishing records it. The circle grows/shrinks with fixed scale classes and a 1s linear transition (no arbitrary values); reduced motion shows phase name and countdown only.
 - T4.5: writing stays in component state and is sent only when private notes are on and the user presses Save (at least one non-empty answer); with notes off a note links to Settings and nothing is sent. Finishing records a completion with no text. Practised count uses the voice guide wording ("You've practised this 3 times"), no streaks. Saved entries in My Journey (list and delete) remain for M5.
 - T4.6: seed ids use fixed UUID prefixes (topics `a0…`, exercises `b0…`, lessons `c0…`); `published_at` is `now()` at seeding, so lessons in a topic list in id order. No `01_` seed exists yet; the file keeps the `02_` number from the task.
+- T4.7: M4 was done in one session at the user's request (overriding "one task per session"); each task still has its own commit.
+- T4.7: the `content` migration was pushed to the dev project and `database.ts` regenerated on 2026-11-30 (with approval); the DEMO seed was loaded into the dev project with `supabase db push --remote --include-seed` (with approval). A smoke read through the services returned 4 topics, 2 stress lessons with a linked exercise, and one exercise per type.
+- T4.7: the consumer shell wraps `ConsumerHeader` and `BottomNav` in `<Suspense>` (they read the pathname, which dynamic routes like `/learn/[topic]` only know at request time); the header fallback keeps the wordmark and the Urgent help link.
+- T4.7: the ILIKE escape is shared (`shared/utils/ilike.ts`); admin `parseBlocks` and `describedBy` moved to `features/content/lib` (fast-refresh lint); admin forms use `useWatch`. The fake Supabase fixture now supports `is`, `ilike`, `maybeSingle`, `delete`, `upsert` and per-operation results.
+- T4.7: pgTAP `content_rls.test.sql` (drafts hidden from anon/consumers, owner-only progress/completions/private entries, opt-in insert rule, admins cannot read private entries) is written but not run here (needs the local Supabase stack: `npx supabase test db`). Browser checks were skipped (user preference); manual checklist below.
 
 ## Follow-ups / tech debt
+
+- M4: My Journey (M5) should list saved private entries with a delete action (`GET`/`DELETE /me/private-entries` exist).
+- M4: Learn topic pages and search show up to 100 lessons and Tools up to 100 exercises (no pagination UI yet).
+- M4: admin shows the reviewer as a short user id; add a name lookup when an admin users list exists.
+- M4: manual checklist (360px and desktop): (1) admin creates a lesson, submits, publishes; it appears in Learn; archive hides it; (2) a user completes a lesson and each exercise type, reloads, and sees "Completed" / "You've practised this"; (3) with private notes off, finish a reflection and check the network tab: no `/me/private-entries` request; (4) breathing with reduced motion on shows the countdown, not the circle.
 
 - **Auth hardening, end of Increment 1 (D-017, D-018):** one step after M6, before launch:
   - domain + custom SMTP in Supabase (e.g. Resend); edit the confirm/reset email templates
@@ -198,6 +206,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-11-30: M4 closed (T4.7): backend (108 tests), frontend (77) and admin (40) pass typecheck, lint, tests and build; added editorial state machine, admin-route, private-entry opt-out and progress tests, content pgTAP, step navigation and saving-rule tests; fixed shell Suspense for dynamic routes, an escaping bug in exercise search and lint issues; seed loaded in dev; pgTAP and browser checks left to the user.
 - 2026-11-30: T4.6 done: `supabase/seeds/02_demo_content.sql`: 4 topics (stress, academic pressure, sleep habits, loneliness), 8 short lessons, one exercise per type, lesson-exercise links; all `is_demo` and published, fixed ids, idempotent.
 - 2026-11-30: T4.5 done: `features/self-help`: `/tools` list (type, time, DEMO, practised count) and `/tools/[slug]` runner with breathing (duration choice, paced circle or reduced-motion countdown, pause, stop), grounding (one step per screen), reflection and thought record (save only with private notes on), exit/pause controls, urgent help link; completion recorded; `tools` namespace.
 - 2026-11-30: T4.4 done: `features/learn`: `/learn` (topic grid and title search), `/learn/[topic]` (lessons with reading time and completion), `/learn/lesson/[slug]` (markdown at reading width, Mark as complete, linked exercises, DEMO badge); `learn` namespace; shared `DemoBadge`.

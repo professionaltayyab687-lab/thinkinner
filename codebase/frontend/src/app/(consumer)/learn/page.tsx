@@ -16,13 +16,15 @@ export default async function LearnRoute({
   const { q: rawQ } = await searchParams;
   const q = typeof rawQ === 'string' ? rawQ.trim().slice(0, 100) || undefined : undefined;
 
+  let data;
   try {
     const [topics, results] = await Promise.all([
       fetchTopics(),
       q ? fetchLessons({ q }) : Promise.resolve(null),
     ]);
-    return <LearnHomeView topics={topics} q={q} results={results} />;
+    data = { topics, results };
   } catch {
     return <LearnErrorView />;
   }
+  return <LearnHomeView topics={data.topics} q={q} results={data.results} />;
 }

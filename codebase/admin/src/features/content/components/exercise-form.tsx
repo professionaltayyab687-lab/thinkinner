@@ -1,5 +1,5 @@
 import { useEffect, useId } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { useSaveExercise } from '@/features/content/api/content';
-import { describedBy, FormField } from '@/features/content/components/form-field';
+import { FormField } from '@/features/content/components/form-field';
+import { describedBy } from '@/features/content/lib/form';
 import { StepEditor } from '@/features/content/components/step-editor';
 import { contentErrorText } from '@/features/content/lib/api-error-text';
 import { TYPE_LABEL } from '@/features/content/lib/labels';
@@ -49,7 +50,6 @@ export function ExerciseFormView({ exercise, editable, onSaved, onDirtyChange }:
     register,
     handleSubmit,
     control,
-    watch,
     setValue,
     reset,
     formState: { errors, isDirty },
@@ -57,7 +57,7 @@ export function ExerciseFormView({ exercise, editable, onSaved, onDirtyChange }:
     resolver: zodResolver(exerciseFormWithStepsSchema),
     values: toForm(exercise),
   });
-  const type = watch('type');
+  const type = useWatch({ control, name: 'type' });
   const f = (name: string) => `${id}-${name}`;
 
   useEffect(() => {

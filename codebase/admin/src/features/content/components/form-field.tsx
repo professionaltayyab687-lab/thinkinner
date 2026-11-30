@@ -11,7 +11,7 @@ type FormFieldProps = {
   className?: string;
 };
 
-/** Label, control, hint and error message. Give the control `aria-describedby={describedBy(id)}`. */
+/** Label, control, hint and error message. Give the control `aria-describedby={describedBy(id, error)}`. */
 export function FormField({ id, label, error, hint, children, className }: FormFieldProps) {
   return (
     <div className={className ?? 'flex flex-col gap-2'}>
@@ -29,9 +29,4 @@ export function FormField({ id, label, error, hint, children, className }: FormF
       ) : null}
     </div>
   );
-}
-
-export function describedBy(id: string, error: string | undefined, hasHint = false): string | undefined {
-  const ids = [hasHint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean);
-  return ids.length > 0 ? ids.join(' ') : undefined;
 }

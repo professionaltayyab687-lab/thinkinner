@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -9,7 +9,8 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { useAdminExercises, useSaveLesson, useTopics } from '@/features/content/api/content';
 import { ContentStatusBadge } from '@/features/content/components/content-badges';
-import { describedBy, FormField } from '@/features/content/components/form-field';
+import { FormField } from '@/features/content/components/form-field';
+import { describedBy } from '@/features/content/lib/form';
 import { MarkdownPreview } from '@/features/content/components/markdown-preview';
 import { contentErrorText } from '@/features/content/lib/api-error-text';
 import { TYPE_LABEL } from '@/features/content/lib/labels';
@@ -48,7 +49,6 @@ export function LessonFormView({ lesson, editable, onSaved, onDirtyChange }: Les
     register,
     handleSubmit,
     control,
-    watch,
     reset,
     formState: { errors, isDirty },
   } = useForm<LessonForm>({
@@ -60,7 +60,7 @@ export function LessonFormView({ lesson, editable, onSaved, onDirtyChange }: Les
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
 
-  const bodyMd = watch('bodyMd');
+  const bodyMd = useWatch({ control, name: 'bodyMd' });
   const f = (name: string) => `${id}-${name}`;
 
   function submit(values: LessonForm) {

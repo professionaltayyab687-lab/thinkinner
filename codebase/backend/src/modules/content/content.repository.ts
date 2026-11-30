@@ -4,6 +4,7 @@ import { ConflictError } from '../../shared/errors/app-error.js';
 import { toAppError } from '../../shared/errors/db-error.js';
 import type { CursorPosition } from '../../shared/http/cursor.js';
 import type { Database } from '../../shared/types/database.js';
+import { containsPattern } from '../../shared/utils/ilike.js';
 import type {
   AdminLesson,
   AdminLessonFilters,
@@ -137,11 +138,6 @@ function toAdminLesson(row: unknown, publishedExercisesOnly = false): AdminLesso
   };
 }
 
-/** `%` and `_` are wildcards in ILIKE; escape them so a search matches them literally. */
-function ilikePattern(q: string): string {
-  return `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-}
-
 // Topics ----------------------------------------------------------------------
 
 export async function listTopics(db: Db): Promise<Topic[]> {
@@ -178,7 +174,7 @@ export async function listPublishedLessons(
     .eq('status', 'published')
     .is('deleted_at', null);
   if (filters.topicId) query = query.eq('topic_id', filters.topicId);
-  if (filters.q) query = query.ilike('title', ilikePattern(filters.q));
+  if (filters.q) query = query.ilike('title', containsPattern(filters.q));
   if (page.after) {
     // Values come from a validated cursor (ISO timestamp, UUID), so they are safe in the filter.
     const { at, id } = page.after;
@@ -229,7 +225,7 @@ export async function listAdminLessons(
   if (filters.status) query = query.eq('status', filters.status);
   if (filters.topicId) query = query.eq('topic_id', filters.topicId);
   if (filters.isDemo !== undefined) query = query.eq('is_demo', filters.isDemo);
-  if (filters.q) query = query.ilike('title', ilikePattern(filters.q));
+  if (filters.q) query = query.ilike('title', containsPattern(filters.q));
   if (page.after) {
     // Values come from a validated cursor (ISO timestamp, UUID), so they are safe in the filter.
     const { at, id } = page.after;

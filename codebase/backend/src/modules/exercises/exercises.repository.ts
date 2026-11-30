@@ -4,6 +4,7 @@ import { ConflictError } from '../../shared/errors/app-error.js';
 import { toAppError } from '../../shared/errors/db-error.js';
 import type { CursorPosition } from '../../shared/http/cursor.js';
 import type { Database, Json } from '../../shared/types/database.js';
+import { containsPattern } from '../../shared/utils/ilike.js';
 import { CONTENT_STATUSES, type ContentStatus } from '../content/index.js';
 import { EXERCISE_TYPES, type ExerciseSteps, STEPS_SCHEMAS } from './exercises.steps.js';
 import type {
@@ -64,10 +65,6 @@ function toJson(steps: ExerciseSteps): Json {
   return z.array(z.record(z.string(), z.union([z.string(), z.number()]))).parse(steps);
 }
 
-function ilikePattern(q: string): string {
-  return `%${q.replace(/[\%_]/g, (c) => `\${c}`)}%`;
-}
-
 function rows(data: unknown): AdminExercise[] {
   return z.array(z.unknown()).parse(data).map(toAdminExercise);
 }
@@ -125,7 +122,7 @@ export async function listAdminExercises(
   if (filters.status) query = query.eq('status', filters.status);
   if (filters.type) query = query.eq('type', filters.type);
   if (filters.isDemo !== undefined) query = query.eq('is_demo', filters.isDemo);
-  if (filters.q) query = query.ilike('title', ilikePattern(filters.q));
+  if (filters.q) query = query.ilike('title', containsPattern(filters.q));
   if (page.after) {
     // Values come from a validated cursor (ISO timestamp, UUID), so they are safe in the filter.
     const { at, id } = page.after;
