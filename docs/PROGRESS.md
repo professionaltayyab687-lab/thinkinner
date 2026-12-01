@@ -227,7 +227,8 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
-- 2026-12-01: M5 closed (T5.5): backend (129 tests) and frontend (90) pass typecheck, lint, tests and build; added check-in route tests (note discarded when opted out, owner-only list/delete, 401/400/404), journey period and suggestion-rule tests, `checkins_rls` pgTAP (not yet run), next-action priority and check-in skip-path tests; admin untouched; browser checks left to the user.
+- 2026-12-01: pgTAP `checkins_rls.test.sql` run against the dev project (11/11), same rollback-only method as M4; no test rows left behind.
+- 2026-12-01: M5 closed (T5.5): backend (129 tests) and frontend (90) pass typecheck, lint, tests and build; added check-in route tests (note discarded when opted out, owner-only list/delete, 401/400/404), journey period and suggestion-rule tests, `checkins_rls` pgTAP, next-action priority and check-in skip-path tests; admin untouched; browser checks left to the user.
 - 2026-12-01: T5.4 done: `/journey` (descriptive week/month summary, suggestions, recent activity, check-in history and saved entries with view/delete), lessons marked started on open, home next step: unfinished lesson → check-in suggestion → intents.
 - 2026-12-01: T5.3 done: `/check-in` flow (feeling, intensity, topics, note gated by private notes; every step skippable), confirmation with one journey suggestion and urgent help link, `features/journey` query and suggestion links, home card links to the check-in.
 - 2026-12-01: T5.2 fix: check-in `feeling` made optional (migration with not-empty and intensity-needs-feeling checks), API validation and service updated to match.
