@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "title": "My journey"
+  },
+  "title": "My journey",
+  "description": "What you've done here, in your own time. Only you can see this, and you can delete any entry.",
+  "summary": {
+    "title": "Your recent practice",
+    "week": {
+      "title": "This week",
+      "empty": "Nothing yet this week. Start with whatever feels useful."
+    },
+    "month": {
+      "title": "This month",
+      "empty": "Nothing yet this month. A short check-in is a gentle place to begin."
+    },
+    "practised": "You practised {count, plural, one {once} other {# times}}.",
+    "lessons": "You finished {count, plural, one {# lesson} other {# lessons}}.",
+    "checkins": "You checked in {count, plural, one {once} other {# times}}."
+  },
+  "suggestions": {
+    "title": "Ideas for what to try next",
+    "kinds": {
+      "lesson": "Lesson",
+      "exercise": "Exercise",
+      "topic": "Topic"
+    },
+    "reasons": {
+      "checkin_tag": "Based on your latest check-in.",
+      "intent": "Based on what you said you'd like to do.",
+      "default": "A short, gentle place to start."
+    },
+    "open": {
+      "lesson": "Read the lesson",
+      "exercise": "Try the exercise",
+      "topic": "Go to topic"
+    }
+  },
+  "activity": {
+    "title": "Recent activity",
+    "withTitle": {
+      "lesson_completed": "Finished a lesson: {title}",
+      "exercise_completed": "Practised: {title}",
+      "checkin_completed": "Checked in",
+      "other": "{title}"
+    },
+    "withoutTitle": {
+      "lesson_completed": "Finished a lesson",
+      "exercise_completed": "Practised an exercise",
+      "checkin_completed": "Checked in",
+      "other": "Activity"
+    },
+    "empty": {
+      "title": "No activity yet",
+      "description": "Lessons you finish, exercises you practise and check-ins you save will show up here.",
+      "cta": "Check in"
+    }
+  },
+  "errors": {
+    "load": "We couldn't load your journey. Check your connection and try again."
+  }
+}

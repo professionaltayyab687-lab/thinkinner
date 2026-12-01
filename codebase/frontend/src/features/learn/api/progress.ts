@@ -20,6 +20,20 @@ export function useLessonProgress() {
   });
 }
 
+/** Marks a lesson started (`PUT /me/lessons/:id/progress`), so home can offer to continue it. Never undoes completion. */
+export function useStartLesson(lessonId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      apiFetch(`/me/lessons/${encodeURIComponent(lessonId)}/progress`, {
+        method: 'PUT',
+        body: { status: 'started' },
+        schema: lessonProgressSchema,
+      }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: learnKeys.progress() }),
+  });
+}
+
 /** Marks a lesson complete (`PUT /me/lessons/:id/progress`); optimistic, rolled back on error. */
 export function useCompleteLesson(lessonId: string) {
   const queryClient = useQueryClient();

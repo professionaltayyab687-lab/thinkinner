@@ -1,6 +1,9 @@
 {
   "appName": "ThinkInner",
   "close": "Close",
+  "cancel": "Cancel",
+  "showMore": "Show more",
+  "retry": "Try again",
   "meta": {
     "title": "ThinkInner",
     "description": "Understand yourself. Build within."

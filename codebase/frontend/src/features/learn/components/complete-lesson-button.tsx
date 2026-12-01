@@ -1,19 +1,32 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { CheckCircle2Icon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useCompleteLesson, useLessonProgress } from '@/features/learn/api/progress';
+import { useCompleteLesson, useLessonProgress, useStartLesson } from '@/features/learn/api/progress';
 import { isLessonCompleted } from '@/features/learn/lib/progress';
 
-/** "Mark as complete", or a completed note once done. Progress persists on the server. */
+/**
+ * "Mark as complete", or a completed note once done. Progress persists on the server.
+ * Opening a lesson with no progress yet marks it started (once per mount), for home's "continue".
+ */
 export function CompleteLessonButton({ lessonId }: { lessonId: string }) {
   const t = useTranslations('learn.lesson');
   const progress = useLessonProgress();
   const complete = useCompleteLesson(lessonId);
+  const { mutate: startLesson } = useStartLesson(lessonId);
+  const startRequested = useRef(false);
+
+  useEffect(() => {
+    if (!progress.isSuccess || startRequested.current) return;
+    if (progress.data.some((p) => p.lessonId === lessonId)) return;
+    startRequested.current = true;
+    startLesson();
+  }, [progress.isSuccess, progress.data, lessonId, startLesson]);
 
   if (progress.isPending) return <Skeleton className="h-11 w-48" />;
 

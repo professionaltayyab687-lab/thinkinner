@@ -9,6 +9,16 @@
   },
   "nextAction": {
     "label": "Suggested next step",
+    "continueLesson": {
+      "title": "Continue “{title}”",
+      "description": "You started this lesson earlier. Pick up whenever you're ready.",
+      "cta": "Continue reading"
+    },
+    "fromCheckin": {
+      "title": "{title}",
+      "description": "Based on your latest check-in. Take it at your own pace, and stop whenever you need.",
+      "cta": "Open it"
+    },
     "startLearning": {
       "title": "Start with a short lesson",
       "description": "You said you'd like to learn. Lessons are short and you can go at your own pace.",

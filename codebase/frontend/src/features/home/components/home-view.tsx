@@ -8,12 +8,15 @@ import { UrgentHelpLink } from '@/components/shared/urgent-help-link';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader } from '@/components/ui/card';
 import type { CurrentUser } from '@/features/auth';
+import { fetchNextActionInputs } from '@/features/home/api/next-action-inputs';
 import { nextAction } from '@/features/home/lib/next-action';
 
 /** Home: greeting, one suggested next step, a small check-in entry and the urgent help link. */
 export async function HomeView({ user }: { user: Pick<CurrentUser, 'displayName' | 'onboardingIntents'> }) {
   const t = await getTranslations('home');
-  const action = nextAction({ intents: user.onboardingIntents });
+  const inputs = await fetchNextActionInputs();
+  const action = nextAction({ intents: user.onboardingIntents, ...inputs });
+  const values = { title: action.title ?? '' };
 
   return (
     <div className="flex flex-1 pb-12 lg:pb-16">
@@ -30,16 +33,16 @@ export async function HomeView({ user }: { user: Pick<CurrentUser, 'displayName'
             <CardHeader className="gap-2">
               <p className="text-label font-semibold text-muted-foreground">{t('nextAction.label')}</p>
               <h2 id="next-action-title" className="text-h3 font-semibold text-heading lg:text-h3-desktop">
-                {t(`nextAction.${action.key}.title`)}
+                {t(`nextAction.${action.key}.title`, values)}
               </h2>
               <p className="max-w-reading text-body text-muted-foreground">
-                {t(`nextAction.${action.key}.description`)}
+                {t(`nextAction.${action.key}.description`, values)}
               </p>
             </CardHeader>
             <div>
               <Button asChild>
                 <Link href={action.href}>
-                  {t(`nextAction.${action.key}.cta`)}
+                  {t(`nextAction.${action.key}.cta`, values)}
                   <ArrowRightIcon aria-hidden="true" />
                 </Link>
               </Button>

@@ -78,5 +78,28 @@
       "evidenceAgainst": "Evidence against",
       "balancedThought": "Balanced thought"
     }
+  },
+  "entries": {
+    "title": "Your saved entries",
+    "description": "Reflections and thought records you chose to keep. Only you can read them.",
+    "kinds": {
+      "reflection": "Reflection",
+      "thought_record": "Thought record"
+    },
+    "view": "View",
+    "viewLabel": "{kind} from {date}",
+    "loadError": "We couldn't load your saved entries. Check your connection and try again.",
+    "empty": {
+      "title": "No saved entries",
+      "description": "When private notes are on in Settings, you can keep reflections and thought records here after an exercise.",
+      "cta": "Go to Tools"
+    },
+    "delete": {
+      "label": "Delete {kind} from {date}",
+      "title": "Delete this entry?",
+      "description": "It will be removed for good. This can't be undone.",
+      "confirm": "Delete",
+      "error": "We couldn't delete this. Check your connection and try again."
+    }
   }
 }

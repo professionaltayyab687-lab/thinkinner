@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M5, Check-ins & My Journey (`milestones/M5-checkins-journey.md`)
-**Next task:** T5.4
+**Next task:** T5.5
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -25,7 +25,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T5.1 | Database: check-ins | done |
 | T5.2 | Backend: check-ins and journey | done |
 | T5.3 | Frontend: check-in flow | done |
-| T5.4 | Frontend: My Journey and home update | pending |
+| T5.4 | Frontend: My Journey and home update | done |
 | T5.5 | QA: close M5 | pending |
 
 ## In-progress notes
@@ -155,9 +155,15 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T5.3: skipping a step clears its answer; skipping the feeling also skips intensity. If nothing is left to store (all skipped, or only a note with private notes off) the confirmation shows without calling the API. The note step always appears; with notes off it explains how to turn them on and links to Settings (leaving loses the draft).
 - T5.3: the confirmation shows the first `GET /me/journey` suggestion (fetched fresh after the check-in invalidates the journey), else a link to Tools. The journey query, schema and `suggestionHref` live in `features/journey` for T5.4 to reuse.
 - T5.3: the home check-in card now links to `/check-in` (wording updated, no more "coming soon").
+- T5.4: nothing set lessons to `started` before, so opening a lesson with no progress now marks it started (`useStartLesson`, once per mount); "unfinished" = the most recently updated `started` lesson that is still published. Home resolves its slug from `GET /lessons?limit=100` (only when a started lesson exists).
+- T5.4: home's next step is computed on the server (`features/home/api/next-action-inputs.ts`): unfinished lesson → first journey suggestion with reason `checkin_tag` → intents. Each input falls back to none if its API call fails. Server fetchers live in `features/learn/server.ts` and `features/journey/server.ts`, outside the client-imported indexes.
+- T5.4: `/journey` composes three feature parts: `JourneyOverview` (journey: week/month counts in words, only non-zero lines, suggestions with their reason, recent activity), `CheckinHistory` (checkins: feeling with the intensity word, tags, note; delete) and `PrivateEntryList` (self-help: view in a dialog, delete). Lists page 20 at a time with "Show more". Deletes use a shared `ConfirmDeleteButton` and refresh the journey.
 
 ## Follow-ups / tech debt
 
+- T5.4: `shell.placeholders.journey` messages and the `journey` `PlaceholderKey` are no longer used; remove them. `useSavePrivateEntry` could also refresh the journey (`privateEntriesCount`).
+- T5.4: next-intl has no `timeZone` configured; dates render in the browser's zone (journey lists are client-only, so no hydration mismatch). Consider setting `Asia/Karachi`.
+- T5.4: home resolves an unfinished lesson's slug by listing up to 100 lessons; add slug/title to `GET /me/lesson-progress` if the catalogue grows.
 - T5.3: the frontend maps unknown API codes (e.g. `PRIVATE_ENTRIES_DISABLED`) to `INTERNAL_ERROR`; the check-in flow avoids that case, but consider adding domain codes to `API_ERROR_CODES`.
 - T5.2: suggestion rules use fixed content slugs (`stress`, `sleep`, `slow-breathing`…). When real content replaces the demo seed, check the slugs or move the mapping to content metadata (e.g. topic tags).
 - T5.2: activity events of deleted check-ins stay in `activity_events` (no delete policy). They are hidden in the journey; consider deleting them along with the check-in (policy or trigger) for full removal.
@@ -218,6 +224,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-12-01: T5.4 done: `/journey` (descriptive week/month summary, suggestions, recent activity, check-in history and saved entries with view/delete), lessons marked started on open, home next step: unfinished lesson → check-in suggestion → intents.
 - 2026-12-01: T5.3 done: `/check-in` flow (feeling, intensity, topics, note gated by private notes; every step skippable), confirmation with one journey suggestion and urgent help link, `features/journey` query and suggestion links, home card links to the check-in.
 - 2026-12-01: T5.2 fix: check-in `feeling` made optional (migration with not-empty and intensity-needs-feeling checks), API validation and service updated to match.
 - 2026-12-01: `checkins` and `checkins_optional_feeling` migrations pushed to the dev project by the user; regenerated `database.ts` matches the committed one.

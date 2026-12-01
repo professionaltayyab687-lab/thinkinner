@@ -70,3 +70,30 @@ export const privateEntrySchema = z.object({
   exerciseId: z.uuid().nullable(),
   createdAt: z.string(),
 });
+
+const entryBase = {
+  id: z.uuid(),
+  exerciseId: z.uuid().nullable(),
+  createdAt: z.string(),
+};
+
+/** A saved entry with its content (`GET /me/private-entries` item). SENSITIVE: never log it. */
+export const privateEntryDetailSchema = z.discriminatedUnion('kind', [
+  z.object({
+    ...entryBase,
+    kind: z.literal('reflection'),
+    content: z.object({ answers: z.array(z.object({ prompt: z.string(), answer: z.string() })) }),
+  }),
+  z.object({
+    ...entryBase,
+    kind: z.literal('thought_record'),
+    content: z.object({
+      situation: z.string(),
+      thought: z.string(),
+      feeling: z.string(),
+      evidenceFor: z.string(),
+      evidenceAgainst: z.string(),
+      balancedThought: z.string(),
+    }),
+  }),
+]);

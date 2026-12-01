@@ -79,5 +79,23 @@
     "fallbackDescription": "A short exercise can help you take a pause. You can stop whenever you need.",
     "fallbackCta": "Go to Tools",
     "backHome": "Back to home"
+  },
+  "history": {
+    "title": "Your check-ins",
+    "noFeeling": "No feeling chosen",
+    "tagsLabel": "About",
+    "loadError": "We couldn't load your check-ins. Check your connection and try again.",
+    "empty": {
+      "title": "No check-ins yet",
+      "description": "Check-ins you save will show up here. Only you can see them, and you can delete any of them.",
+      "cta": "Check in"
+    },
+    "delete": {
+      "label": "Delete check-in from {date}",
+      "title": "Delete this check-in?",
+      "description": "It will be removed for good, including any note, and it will no longer count in your journey.",
+      "confirm": "Delete",
+      "error": "We couldn't delete this. Check your connection and try again."
+    }
   }
 }

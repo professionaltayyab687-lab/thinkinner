@@ -1,14 +1,16 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   completionSummarySchema,
   exerciseCompletionSchema,
+  privateEntryDetailSchema,
   privateEntrySchema,
 } from '@/features/self-help/schemas';
 import type { PrivateEntryInput } from '@/features/self-help/types';
-import { apiFetch } from '@/lib/api';
+import { journeyKeys } from '@/features/journey';
+import { apiFetch, apiFetchList } from '@/lib/api';
 
 export const selfHelpKeys = {
   all: ['self-help'] as const,
@@ -45,5 +47,36 @@ export function useSavePrivateEntry() {
     mutationFn: (input: PrivateEntryInput) =>
       apiFetch('/me/private-entries', { method: 'POST', body: input, schema: privateEntrySchema }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: selfHelpKeys.privateEntries() }),
+  });
+}
+
+const ENTRIES_PAGE_SIZE = 20;
+
+/** The caller's saved reflections and thought records, newest first (`GET /me/private-entries`). */
+export function usePrivateEntries() {
+  return useInfiniteQuery({
+    queryKey: selfHelpKeys.privateEntries(),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) =>
+      apiFetchList('/me/private-entries', {
+        schema: privateEntryDetailSchema,
+        query: { limit: ENTRIES_PAGE_SIZE, cursor: pageParam },
+        signal,
+      }),
+    getNextPageParam: (lastPage) => lastPage.meta.nextCursor ?? undefined,
+  });
+}
+
+/** Deletes a saved entry for good; the list and the journey are refreshed. */
+export function useDeletePrivateEntry() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiFetch<void>(`/me/private-entries/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: selfHelpKeys.privateEntries() }),
+        queryClient.invalidateQueries({ queryKey: journeyKeys.all }),
+      ]),
   });
 }
