@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "title": "Check-in"
+  },
+  "title": "Check-in",
+  "exit": "Exit",
+  "exitLabel": "Exit this check-in",
+  "questionOf": "Question {current} of {total}",
+  "back": "Back",
+  "next": "Next",
+  "skip": "Skip",
+  "finish": "Finish",
+  "questions": {
+    "feeling": "How has today been for you?",
+    "intensity": "How strong is it right now?",
+    "tags": "What is it mostly about?",
+    "note": "Anything you'd like to add?"
+  },
+  "hints": {
+    "feeling": "Pick the word that fits best, or skip.",
+    "intensity": "There's no right answer. Skip if you're not sure.",
+    "tags": "Choose any that fit, or skip.",
+    "note": "A few words for yourself, if you like."
+  },
+  "feelings": {
+    "calm": "Calm",
+    "okay": "Okay",
+    "tired": "Tired",
+    "stressed": "Stressed",
+    "anxious": "Anxious",
+    "low": "Low",
+    "overwhelmed": "Overwhelmed",
+    "hopeful": "Hopeful"
+  },
+  "intensity": {
+    "levels": {
+      "1": "Very little",
+      "2": "A little",
+      "3": "Some",
+      "4": "Quite a lot",
+      "5": "A lot"
+    }
+  },
+  "tags": {
+    "studies": "Studies",
+    "family": "Family",
+    "sleep": "Sleep",
+    "relationships": "Relationships",
+    "work": "Work",
+    "health": "Health",
+    "money": "Money",
+    "other": "Something else"
+  },
+  "note": {
+    "label": "Your note",
+    "help": "Saved to your account because private notes are on. You can turn this off in Settings.",
+    "offTitle": "Private notes are off",
+    "offDescription": "Notes are only saved if you turn on private notes in Settings. You can finish this check-in without one.",
+    "openSettings": "Open Settings"
+  },
+  "errors": {
+    "save": "We couldn't save this. Check your connection and try again. Your answers are still here."
+  },
+  "confirmation": {
+    "title": "Thanks for checking in.",
+    "savedDescription": "Your check-in is saved. Come back whenever you like.",
+    "skippedDescription": "Nothing was saved this time, and that's okay. Come back whenever you like.",
+    "nextStepLabel": "One small next step",
+    "kinds": {
+      "lesson": "Lesson",
+      "exercise": "Exercise",
+      "topic": "Topic"
+    },
+    "open": {
+      "lesson": "Read the lesson",
+      "exercise": "Try the exercise",
+      "topic": "Go to topic"
+    },
+    "fallbackDescription": "A short exercise can help you take a pause. You can stop whenever you need.",
+    "fallbackCta": "Go to Tools",
+    "backHome": "Back to home"
+  }
+}

@@ -42,6 +42,7 @@
   },
   "checkIn": {
     "title": "How has today been for you?",
-    "description": "Quick check-ins are coming soon. You'll be able to note how you're doing in under a minute."
+    "description": "Note how you're doing in under a minute. Every question can be skipped.",
+    "cta": "Check in"
   }
 }

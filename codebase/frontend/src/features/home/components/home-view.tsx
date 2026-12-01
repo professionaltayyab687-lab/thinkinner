@@ -52,11 +52,16 @@ export async function HomeView({ user }: { user: Pick<CurrentUser, 'displayName'
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
               <MessageCircleHeartIcon className="size-5" aria-hidden="true" />
             </span>
-            <CardHeader>
+            <CardHeader className="gap-3">
               <h2 id="check-in-title" className="text-h4 font-semibold text-heading">
                 {t('checkIn.title')}
               </h2>
               <CardDescription>{t('checkIn.description')}</CardDescription>
+              <div>
+                <Button asChild variant="secondary">
+                  <Link href="/check-in">{t('checkIn.cta')}</Link>
+                </Button>
+              </div>
             </CardHeader>
           </Card>
         </section>

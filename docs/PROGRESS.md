@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M5, Check-ins & My Journey (`milestones/M5-checkins-journey.md`)
-**Next task:** T5.3
+**Next task:** T5.4
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -24,7 +24,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 |---|---|---|
 | T5.1 | Database: check-ins | done |
 | T5.2 | Backend: check-ins and journey | done |
-| T5.3 | Frontend: check-in flow | pending |
+| T5.3 | Frontend: check-in flow | done |
 | T5.4 | Frontend: My Journey and home update | pending |
 | T5.5 | QA: close M5 | pending |
 
@@ -152,10 +152,13 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T5.2: suggestion rules live in `progress/progress.journey.ts`, in priority order: latest check-in tags (topic's first uncompleted lesson, else the topic; health/other point to an exercise), onboarding intents (topic; `practise` points to an exercise; `find_professional` has no rule yet), then slow breathing as the default. Each suggestion carries `reason` and `basis` so the UI can explain it. Rules point to the demo seed slugs; a slug with no published content is skipped.
 - T5.2 (decided with the user): `feeling` is optional so every step can be skipped (migration `checkins_optional_feeling`). A check-in needs at least a feeling, a tag or a note, and intensity needs a feeling (DB checks and Zod refinements). If the note was the only input and private notes are off, nothing is stored: 422 `PRIVATE_ENTRIES_DISABLED`.
 - T5.2: `progress` and `checkins` import each other (journey reads check-ins; check-ins record activity). Both uses happen inside functions, so the ESM cycle is safe.
+- T5.3: skipping a step clears its answer; skipping the feeling also skips intensity. If nothing is left to store (all skipped, or only a note with private notes off) the confirmation shows without calling the API. The note step always appears; with notes off it explains how to turn them on and links to Settings (leaving loses the draft).
+- T5.3: the confirmation shows the first `GET /me/journey` suggestion (fetched fresh after the check-in invalidates the journey), else a link to Tools. The journey query, schema and `suggestionHref` live in `features/journey` for T5.4 to reuse.
+- T5.3: the home check-in card now links to `/check-in` (wording updated, no more "coming soon").
 
 ## Follow-ups / tech debt
 
-- T5.3: if the feeling is skipped, skip the intensity step; if everything is skipped, show the confirmation without calling the API. Offer the note step only with private notes on (a note-only check-in with notes off gets 422).
+- T5.3: the frontend maps unknown API codes (e.g. `PRIVATE_ENTRIES_DISABLED`) to `INTERNAL_ERROR`; the check-in flow avoids that case, but consider adding domain codes to `API_ERROR_CODES`.
 - T5.2: suggestion rules use fixed content slugs (`stress`, `sleep`, `slow-breathing`…). When real content replaces the demo seed, check the slugs or move the mapping to content metadata (e.g. topic tags).
 - T5.2: activity events of deleted check-ins stay in `activity_events` (no delete policy). They are hidden in the journey; consider deleting them along with the check-in (policy or trigger) for full removal.
 - M4: My Journey (M5) should list saved private entries with a delete action (`GET`/`DELETE /me/private-entries` exist).
@@ -215,6 +218,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-12-01: T5.3 done: `/check-in` flow (feeling, intensity, topics, note gated by private notes; every step skippable), confirmation with one journey suggestion and urgent help link, `features/journey` query and suggestion links, home card links to the check-in.
 - 2026-12-01: T5.2 fix: check-in `feeling` made optional (migration with not-empty and intensity-needs-feeling checks), API validation and service updated to match.
 - 2026-12-01: `checkins` and `checkins_optional_feeling` migrations pushed to the dev project by the user; regenerated `database.ts` matches the committed one.
 - 2026-12-01: T5.2 done: `checkins` module (create with note opt-in, list by date range, delete, `checkin_completed` event) and `GET /me/journey` (week/month counts in Pakistan time, recent activity with titles, private entries count, up to 3 rule-based suggestions in `progress.journey.ts`).
