@@ -5,7 +5,7 @@ import { toAppError } from '../../shared/errors/db-error.js';
 import type { CursorPosition } from '../../shared/http/cursor.js';
 import type { Database, Json } from '../../shared/types/database.js';
 import { containsPattern } from '../../shared/utils/ilike.js';
-import { CONTENT_STATUSES, type ContentStatus } from '../content/index.js';
+import { CONTENT_STATUSES, type ContentRef, type ContentStatus } from '../content/index.js';
 import { EXERCISE_TYPES, type ExerciseSteps, STEPS_SCHEMAS } from './exercises.steps.js';
 import type {
   AdminExercise,
@@ -108,6 +108,19 @@ export async function findPublishedExercise(
   const { data, error } = await query.maybeSingle();
   if (error) throw toAppError(error);
   return data ? toAdminExercise(data) : null;
+}
+
+/** Slug and title of the live exercises among `ids` (missing, archived or deleted ones are left out). */
+export async function listPublishedExerciseRefs(db: Db, ids: string[]): Promise<ContentRef[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await db
+    .from('exercises')
+    .select('id, slug, title')
+    .in('id', ids)
+    .eq('status', 'published')
+    .is('deleted_at', null);
+  if (error) throw toAppError(error);
+  return z.array(z.object({ id: z.string(), slug: z.string(), title: z.string() })).parse(data);
 }
 
 // Admin -----------------------------------------------------------------------

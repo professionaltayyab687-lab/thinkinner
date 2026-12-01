@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M5, Check-ins & My Journey (`milestones/M5-checkins-journey.md`)
-**Next task:** T5.2
+**Next task:** T5.3
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -23,7 +23,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | Task | Title | Status |
 |---|---|---|
 | T5.1 | Database: check-ins | done |
-| T5.2 | Backend: check-ins and journey | pending |
+| T5.2 | Backend: check-ins and journey | done |
 | T5.3 | Frontend: check-in flow | pending |
 | T5.4 | Frontend: My Journey and home update | pending |
 | T5.5 | QA: close M5 | pending |
@@ -147,10 +147,17 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T4.7: the ILIKE escape is shared (`shared/utils/ilike.ts`); admin `parseBlocks` and `describedBy` moved to `features/content/lib` (fast-refresh lint); admin forms use `useWatch`. The fake Supabase fixture now supports `is`, `ilike`, `maybeSingle`, `delete`, `upsert` and per-operation results.
 - T4.7: pgTAP `content_rls.test.sql` (drafts hidden from anon/consumers, owner-only progress/completions/private entries, opt-in insert rule, admins cannot read private entries) was run on 2026-11-30 against the dev project (Docker is not installed, and `supabase test db --remote` still needs it), through `supabase db query --remote -f`, with each file wrapped so its pgTAP output is collected and the run ends in an exception that aborts the transaction (nothing committed; checked afterwards). Results: content 16/16, identity 9/9, consent/audit 9/9. Two anon assertions now expect 42501 (anon has no grant on private_entries/lesson_progress), and catalogue assertions are limited to the test's own `rls-` rows so they pass on a seeded database. Browser checks were skipped (user preference); manual checklist below.
 - T5.1: `checkins` stores `feeling` (8 words) and `tags` (8 values, at most 8) with check constraints, optional `intensity` 1–5 and `note` (1–2000 chars). The insert policy refuses a non-null note unless `profiles.save_private_entries` is on (same DB-level guard as private entries). No update policy (check-ins are not edited). The same migration widens `activity_events` checks to allow `checkin_completed` / ref type `checkin` for T5.2.
+- T5.2: `POST /me/checkins` requires `feeling`; `intensity` (1–5), `tags` (unique) and `note` are optional, and an empty note counts as none. The response is the check-in plus `noteSaved` (true only when a note was sent and private notes are on). `GET /me/checkins?from&to` (`from` inclusive, `to` exclusive, newest first, cursor pagination); `DELETE /me/checkins/:id` hard-deletes (404 for other users' ids).
+- T5.2: `GET /me/journey` periods follow Pakistan time (UTC+5): the week starts Monday 00:00, the month on the 1st; each period returns `since`, `lessonsCompleted`, `exercisesPractised`, `checkins`. Lessons and exercises are counted from activity events, check-ins from the `checkins` table, so a deleted check-in no longer counts. Recent activity drops events of deleted check-ins (events are append-only) and has `title`/`slug` null for check-ins and removed content.
+- T5.2: suggestion rules live in `progress/progress.journey.ts`, in priority order: latest check-in tags (topic's first uncompleted lesson, else the topic; health/other point to an exercise), onboarding intents (topic; `practise` points to an exercise; `find_professional` has no rule yet), then slow breathing as the default. Each suggestion carries `reason` and `basis` so the UI can explain it. Rules point to the demo seed slugs; a slug with no published content is skipped.
+- T5.2: `progress` and `checkins` import each other (journey reads check-ins; check-ins record activity). Both uses happen inside functions, so the ESM cycle is safe.
 
 ## Follow-ups / tech debt
 
-- T5.1: `npm run db:push` and `npm run db:types` (user, with approval) before T5.2 uses the table.
+- T5.1: `npm run db:push` (user, with approval) if the `checkins` migration is not on the dev project yet; `database.ts` with `checkins` is committed in T5.2.
+- T5.2: the `checkins.feeling` column is NOT NULL, but T5.3 says every step is skippable. Either T5.3 requires a feeling before saving, or a later migration makes `feeling` nullable.
+- T5.2: suggestion rules use fixed content slugs (`stress`, `sleep`, `slow-breathing`…). When real content replaces the demo seed, check the slugs or move the mapping to content metadata (e.g. topic tags).
+- T5.2: activity events of deleted check-ins stay in `activity_events` (no delete policy). They are hidden in the journey; consider deleting them along with the check-in (policy or trigger) for full removal.
 - M4: My Journey (M5) should list saved private entries with a delete action (`GET`/`DELETE /me/private-entries` exist).
 - M4: Learn topic pages and search show up to 100 lessons and Tools up to 100 exercises (no pagination UI yet).
 - M4: admin shows the reviewer as a short user id; add a name lookup when an admin users list exists.
@@ -208,6 +215,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-12-01: T5.2 done: `checkins` module (create with note opt-in, list by date range, delete, `checkin_completed` event) and `GET /me/journey` (week/month counts in Pakistan time, recent activity with titles, private entries count, up to 3 rule-based suggestions in `progress.journey.ts`).
 - 2026-12-01: T5.1 done: `checkins` migration (fixed feelings/tags, optional intensity and sensitive note, owner-only RLS with opt-in guard on notes, `(user_id, created_at desc)` index) and `checkin_completed` activity type.
 - 2026-11-30: pgTAP RLS tests run against the dev project (content 16/16, identity 9/9, consent/audit 9/9), all rolled back; fixed two anon assertions and scoped catalogue checks to test rows.
 - 2026-11-30: M4 closed (T4.7): backend (108 tests), frontend (77) and admin (40) pass typecheck, lint, tests and build; added editorial state machine, admin-route, private-entry opt-out and progress tests, content pgTAP, step navigation and saving-rule tests; fixed shell Suspense for dynamic routes, an escaping bug in exercise search and lint issues; seed loaded in dev; browser checks left to the user.

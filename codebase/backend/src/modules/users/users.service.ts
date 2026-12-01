@@ -1,3 +1,4 @@
+import type { OnboardingIntent } from '../../shared/constants/onboarding-intents.js';
 import type { Role } from '../../shared/constants/roles.js';
 import {
   ConsentRequiredError,
@@ -134,6 +135,11 @@ export async function grantRoleByEmail(
   if (!userId) throw new NotFoundError('No user with this email');
   await grantRoleAsService(userId, role, grantedBy);
   return { userId };
+}
+
+/** What the caller said they came for during onboarding (used for journey suggestions). */
+export async function getOnboardingIntents(ctx: RequestContext): Promise<OnboardingIntent[]> {
+  return (await getProfile(ctx.db, ctx.userId)).onboardingIntents;
 }
 
 /** Whether the caller has turned on saving private entries (reflections, thought records). */

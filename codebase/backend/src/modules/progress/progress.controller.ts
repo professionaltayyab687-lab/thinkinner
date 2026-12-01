@@ -12,6 +12,7 @@ import type {
 import {
   completeExercise,
   createPrivateEntry,
+  getJourney,
   getMyExerciseCompletions,
   getMyLessonProgress,
   listPrivateEntryPage,
@@ -20,6 +21,10 @@ import {
 } from './progress.service.js';
 
 type NoParams = Record<string, string>;
+
+export const getJourneyHandler: RequestHandler = async (req, res) => {
+  sendData(res, await getJourney(getRequestContext(req)));
+};
 
 export const listLessonProgressHandler: RequestHandler = async (req, res) => {
   sendData(res, await getMyLessonProgress(getRequestContext(req)));

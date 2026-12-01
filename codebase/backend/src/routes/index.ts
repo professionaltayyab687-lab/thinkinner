@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { auditAdminRouter } from '../modules/audit/index.js';
 import { authenticate, requireRole } from '../modules/auth/index.js';
+import { meCheckinsRouter } from '../modules/checkins/index.js';
 import { consentRouter, ownConsentsRouter } from '../modules/consent/index.js';
 import { lessonsAdminRouter, lessonsRouter, topicsRouter } from '../modules/content/index.js';
 import { exercisesAdminRouter, exercisesRouter } from '../modules/exercises/index.js';
@@ -41,6 +42,7 @@ authenticatedRoutes.use(authenticate);
 authenticatedRoutes.use('/users', usersRouter);
 authenticatedRoutes.use('/consent', consentRouter);
 authenticatedRoutes.use('/me/consents', ownConsentsRouter);
+authenticatedRoutes.use('/me/checkins', meCheckinsRouter);
 authenticatedRoutes.use('/me', meProgressRouter);
 authenticatedRoutes.use('/admin', adminRoutes);
 

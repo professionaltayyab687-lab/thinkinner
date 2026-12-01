@@ -5,7 +5,9 @@ import { toAppError } from '../../shared/errors/db-error.js';
 import type { CursorPosition } from '../../shared/http/cursor.js';
 import { reflectionContentSchema, thoughtRecordContentSchema } from './progress.schemas.js';
 import type {
+  ActivityEvent,
   ActivityEventInput,
+  ActivityEventType,
   ExerciseCompletion,
   LessonProgress,
   LessonProgressStatus,
@@ -143,7 +145,65 @@ export async function insertActivityEvent(
   if (error) throw toAppError(error);
 }
 
+const activityRowSchema = z.object({
+  id: z.string(),
+  type: z.enum(['lesson_completed', 'exercise_completed', 'checkin_completed']),
+  ref_type: z.enum(['lesson', 'exercise', 'checkin']),
+  ref_id: z.string(),
+  created_at: z.string(),
+});
+
+function toActivityEvent(row: unknown): ActivityEvent {
+  const r = activityRowSchema.parse(row);
+  return { id: r.id, type: r.type, refType: r.ref_type, refId: r.ref_id, createdAt: r.created_at };
+}
+
+/** The caller's latest events, newest first. */
+export async function listRecentActivity(
+  db: Db,
+  userId: string,
+  limit: number,
+): Promise<ActivityEvent[]> {
+  const { data, error } = await db
+    .from('activity_events')
+    .select('id, type, ref_type, ref_id, created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .limit(limit);
+  if (error) throw toAppError(error);
+  return z.array(z.unknown()).parse(data).map(toActivityEvent);
+}
+
+/** Events of the given types since `since` (inclusive), capped; enough for monthly counts. */
+export async function listActivitySince(
+  db: Db,
+  userId: string,
+  since: string,
+  types: ActivityEventType[],
+): Promise<ActivityEvent[]> {
+  const { data, error } = await db
+    .from('activity_events')
+    .select('id, type, ref_type, ref_id, created_at')
+    .eq('user_id', userId)
+    .in('type', types)
+    .gte('created_at', since)
+    .limit(5000);
+  if (error) throw toAppError(error);
+  return z.array(z.unknown()).parse(data).map(toActivityEvent);
+}
+
 // Private entries (SENSITIVE) -------------------------------------------------
+
+/** How many private entries the caller has saved (count only, no content read). */
+export async function countPrivateEntries(db: Db, userId: string): Promise<number> {
+  const { count, error } = await db
+    .from('private_entries')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId);
+  if (error) throw toAppError(error);
+  return count ?? 0;
+}
 
 const ENTRY_COLUMNS = 'id, kind, exercise_id, content, created_at';
 

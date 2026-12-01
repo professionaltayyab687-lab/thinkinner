@@ -7,6 +7,7 @@ import { toErrorDetails } from '../../shared/validation/zod-details.js';
 import { recordAudit } from '../audit/index.js';
 import {
   AUDIT_VERB,
+  type ContentRef,
   type EditorialAction,
   isDeletable,
   isEditable,
@@ -18,6 +19,7 @@ import {
   getAdminExercise,
   insertExercise,
   listAdminExercises,
+  listPublishedExerciseRefs,
   listPublishedExercises,
   toExerciseRow,
   updateExerciseRow,
@@ -74,6 +76,11 @@ export async function getPublishedExerciseType(exerciseId: string): Promise<Exer
   const exercise = await findPublishedExercise(anonClient, { id: exerciseId });
   if (!exercise) throw new NotFoundError();
   return exercise.type;
+}
+
+/** Live exercises among `ids`, for showing titles in the journey. */
+export async function getPublishedExerciseRefs(ids: string[]): Promise<ContentRef[]> {
+  return listPublishedExerciseRefs(anonClient, ids);
 }
 
 // Admin -----------------------------------------------------------------------

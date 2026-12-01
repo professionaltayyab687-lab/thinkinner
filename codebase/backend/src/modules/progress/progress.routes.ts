@@ -4,6 +4,7 @@ import {
   createExerciseCompletionHandler,
   createPrivateEntryHandler,
   deletePrivateEntryHandler,
+  getJourneyHandler,
   listExerciseCompletionsHandler,
   listLessonProgressHandler,
   listPrivateEntriesHandler,
@@ -21,6 +22,7 @@ import {
 /** Mounted on the authenticated router at `/me`. The caller's own progress and entries. */
 export const meProgressRouter = Router();
 
+meProgressRouter.get('/journey', getJourneyHandler);
 meProgressRouter.get('/lesson-progress', listLessonProgressHandler);
 meProgressRouter.put(
   '/lessons/:lessonId/progress',

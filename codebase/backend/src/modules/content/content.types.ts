@@ -8,6 +8,9 @@ export type Topic = {
   sortOrder: number;
 };
 
+/** Enough to link to a lesson or exercise by name. */
+export type ContentRef = { id: string; slug: string; title: string };
+
 export type TopicRef = Pick<Topic, 'id' | 'slug' | 'name'>;
 
 /** Exercise summary as shown under a lesson. */

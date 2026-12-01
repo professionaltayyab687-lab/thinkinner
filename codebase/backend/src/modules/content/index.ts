@@ -1,5 +1,11 @@
 export { lessonsAdminRouter, lessonsRouter, topicsRouter } from './content.routes.js';
-export { assertLessonPublished } from './content.service.js';
+export {
+  assertLessonPublished,
+  getPublishedLessonRefs,
+  getTopics,
+  listLessonPage,
+} from './content.service.js';
+export type { ContentRef, LessonSummary, Topic } from './content.types.js';
 export {
   booleanQuerySchema,
   editorialActionParamsSchema,

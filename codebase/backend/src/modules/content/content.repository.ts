@@ -8,6 +8,7 @@ import { containsPattern } from '../../shared/utils/ilike.js';
 import type {
   AdminLesson,
   AdminLessonFilters,
+  ContentRef,
   LessonFilters,
   LessonInput,
   LessonSummary,
@@ -23,6 +24,8 @@ type LessonUpdateRow = Database['public']['Tables']['lessons']['Update'];
 type Page = { limit: number; after: CursorPosition | null };
 
 // Rows ------------------------------------------------------------------------
+
+const contentRefRowSchema = z.object({ id: z.string(), slug: z.string(), title: z.string() });
 
 const topicRowSchema = z.object({
   id: z.string(),
@@ -211,6 +214,19 @@ export async function isLessonPublished(db: Db, lessonId: string): Promise<boole
     .maybeSingle();
   if (error) throw toAppError(error);
   return data !== null;
+}
+
+/** Slug and title of the live lessons among `ids` (missing, archived or deleted ones are left out). */
+export async function listPublishedLessonRefs(db: Db, ids: string[]): Promise<ContentRef[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await db
+    .from('lessons')
+    .select('id, slug, title')
+    .in('id', ids)
+    .eq('status', 'published')
+    .is('deleted_at', null);
+  if (error) throw toAppError(error);
+  return z.array(contentRefRowSchema).parse(data);
 }
 
 // Admin lessons ---------------------------------------------------------------

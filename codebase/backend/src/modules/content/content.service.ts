@@ -11,6 +11,7 @@ import {
   insertLesson,
   isLessonPublished,
   listAdminLessons,
+  listPublishedLessonRefs,
   listPublishedLessons,
   listTopics,
   replaceLessonExercises,
@@ -20,6 +21,7 @@ import {
 import type {
   AdminLesson,
   AdminLessonFilters,
+  ContentRef,
   Lesson,
   LessonInput,
   LessonSummary,
@@ -89,6 +91,11 @@ export async function assertLessonPublished(lessonId: string): Promise<void> {
 }
 
 // Admin -----------------------------------------------------------------------
+
+/** Live lessons among `ids`, for showing titles in the journey. */
+export async function getPublishedLessonRefs(ids: string[]): Promise<ContentRef[]> {
+  return listPublishedLessonRefs(anonClient, ids);
+}
 
 export async function listAdminLessonPage(
   ctx: RequestContext,
