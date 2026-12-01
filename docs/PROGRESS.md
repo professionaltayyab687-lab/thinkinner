@@ -1,8 +1,8 @@
 # Progress
 
 **Increment:** 1 (core consumer journey)
-**Current milestone:** M5, Check-ins & My Journey (`milestones/M5-checkins-journey.md`)
-**Next task:** T5.5
+**Current milestone:** M6, Professionals & booking requests (`milestones/M6-professionals.md`)
+**Next task:** T6.1
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -15,18 +15,21 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | M2 | Onboarding, consent & settings | done |
 | M3 | App shell, landing & help | done |
 | M4 | Learn & self-help | done |
-| M5 | Check-ins & My Journey | in progress |
-| M6 | Professionals & booking requests | pending |
+| M5 | Check-ins & My Journey | done |
+| M6 | Professionals & booking requests | in progress |
 
-## Current milestone tasks (M5)
+## Current milestone tasks (M6)
 
 | Task | Title | Status |
 |---|---|---|
-| T5.1 | Database: check-ins | done |
-| T5.2 | Backend: check-ins and journey | done |
-| T5.3 | Frontend: check-in flow | done |
-| T5.4 | Frontend: My Journey and home update | done |
-| T5.5 | QA: close M5 | pending |
+| T6.1 | Database: professionals, availability, bookings | pending |
+| T6.2 | Backend: professionals and verification | pending |
+| T6.3 | Backend: booking requests | pending |
+| T6.4 | Admin: professionals | pending |
+| T6.5 | Frontend: directory and booking requests | pending |
+| T6.6 | Frontend: professional portal | pending |
+| T6.7 | Demo professionals seed | pending |
+| T6.8 | QA: close M6 and Increment 1 | pending |
 
 ## In-progress notes
 
@@ -224,6 +227,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-12-01: M5 closed (T5.5): backend (129 tests) and frontend (90) pass typecheck, lint, tests and build; added check-in route tests (note discarded when opted out, owner-only list/delete, 401/400/404), journey period and suggestion-rule tests, `checkins_rls` pgTAP (not yet run), next-action priority and check-in skip-path tests; admin untouched; browser checks left to the user.
 - 2026-12-01: T5.4 done: `/journey` (descriptive week/month summary, suggestions, recent activity, check-in history and saved entries with view/delete), lessons marked started on open, home next step: unfinished lesson → check-in suggestion → intents.
 - 2026-12-01: T5.3 done: `/check-in` flow (feeling, intensity, topics, note gated by private notes; every step skippable), confirmation with one journey suggestion and urgent help link, `features/journey` query and suggestion links, home card links to the check-in.
 - 2026-12-01: T5.2 fix: check-in `feeling` made optional (migration with not-empty and intensity-needs-feeling checks), API validation and service updated to match.
