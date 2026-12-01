@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M5, Check-ins & My Journey (`milestones/M5-checkins-journey.md`)
-**Next task:** T5.1
+**Next task:** T5.2
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -22,7 +22,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 
 | Task | Title | Status |
 |---|---|---|
-| T5.1 | Database: check-ins | pending |
+| T5.1 | Database: check-ins | done |
 | T5.2 | Backend: check-ins and journey | pending |
 | T5.3 | Frontend: check-in flow | pending |
 | T5.4 | Frontend: My Journey and home update | pending |
@@ -146,9 +146,11 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T4.7: the consumer shell wraps `ConsumerHeader` and `BottomNav` in `<Suspense>` (they read the pathname, which dynamic routes like `/learn/[topic]` only know at request time); the header fallback keeps the wordmark and the Urgent help link.
 - T4.7: the ILIKE escape is shared (`shared/utils/ilike.ts`); admin `parseBlocks` and `describedBy` moved to `features/content/lib` (fast-refresh lint); admin forms use `useWatch`. The fake Supabase fixture now supports `is`, `ilike`, `maybeSingle`, `delete`, `upsert` and per-operation results.
 - T4.7: pgTAP `content_rls.test.sql` (drafts hidden from anon/consumers, owner-only progress/completions/private entries, opt-in insert rule, admins cannot read private entries) was run on 2026-11-30 against the dev project (Docker is not installed, and `supabase test db --remote` still needs it), through `supabase db query --remote -f`, with each file wrapped so its pgTAP output is collected and the run ends in an exception that aborts the transaction (nothing committed; checked afterwards). Results: content 16/16, identity 9/9, consent/audit 9/9. Two anon assertions now expect 42501 (anon has no grant on private_entries/lesson_progress), and catalogue assertions are limited to the test's own `rls-` rows so they pass on a seeded database. Browser checks were skipped (user preference); manual checklist below.
+- T5.1: `checkins` stores `feeling` (8 words) and `tags` (8 values, at most 8) with check constraints, optional `intensity` 1–5 and `note` (1–2000 chars). The insert policy refuses a non-null note unless `profiles.save_private_entries` is on (same DB-level guard as private entries). No update policy (check-ins are not edited). The same migration widens `activity_events` checks to allow `checkin_completed` / ref type `checkin` for T5.2.
 
 ## Follow-ups / tech debt
 
+- T5.1: `npm run db:push` and `npm run db:types` (user, with approval) before T5.2 uses the table.
 - M4: My Journey (M5) should list saved private entries with a delete action (`GET`/`DELETE /me/private-entries` exist).
 - M4: Learn topic pages and search show up to 100 lessons and Tools up to 100 exercises (no pagination UI yet).
 - M4: admin shows the reviewer as a short user id; add a name lookup when an admin users list exists.
@@ -206,6 +208,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-12-01: T5.1 done: `checkins` migration (fixed feelings/tags, optional intensity and sensitive note, owner-only RLS with opt-in guard on notes, `(user_id, created_at desc)` index) and `checkin_completed` activity type.
 - 2026-11-30: pgTAP RLS tests run against the dev project (content 16/16, identity 9/9, consent/audit 9/9), all rolled back; fixed two anon assertions and scoped catalogue checks to test rows.
 - 2026-11-30: M4 closed (T4.7): backend (108 tests), frontend (77) and admin (40) pass typecheck, lint, tests and build; added editorial state machine, admin-route, private-entry opt-out and progress tests, content pgTAP, step navigation and saving-rule tests; fixed shell Suspense for dynamic routes, an escaping bug in exercise search and lint issues; seed loaded in dev; browser checks left to the user.
 - 2026-11-30: T4.6 done: `supabase/seeds/02_demo_content.sql`: 4 topics (stress, academic pressure, sleep habits, loneliness), 8 short lessons, one exercise per type, lesson-exercise links; all `is_demo` and published, fixed ids, idempotent.
