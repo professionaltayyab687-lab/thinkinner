@@ -20,7 +20,7 @@ const CHECKIN_COLUMNS = 'id, feeling, intensity, tags, note, created_at';
 
 const checkinRowSchema = z.object({
   id: z.string(),
-  feeling: z.enum(CHECKIN_FEELINGS),
+  feeling: z.enum(CHECKIN_FEELINGS).nullable(),
   intensity: z.number().nullable(),
   tags: z.array(z.enum(CHECKIN_TAGS)),
   note: z.string().nullable(),

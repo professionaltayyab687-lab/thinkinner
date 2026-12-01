@@ -1,3 +1,4 @@
+import { PrivateEntriesDisabledError } from '../../shared/errors/app-error.js';
 import { decodeCursor, toPage } from '../../shared/http/cursor.js';
 import type { RequestContext } from '../../shared/types/request-context.js';
 import type { PageRequest } from '../../shared/validation/pagination.js';
@@ -20,13 +21,17 @@ import type { Checkin, CheckinFilters, CheckinInput, CreatedCheckin } from './ch
 /**
  * Stores a check-in. The note is kept only when the caller has turned on saving private notes;
  * otherwise it is dropped here and never stored (RLS refuses it as well). `noteSaved` tells the
- * client which happened.
+ * client which happened. When the note was the only thing given and it cannot be kept, nothing
+ * is stored (422 PRIVATE_ENTRIES_DISABLED), since an empty check-in is not saved.
  */
 export async function createCheckin(
   ctx: RequestContext,
   input: CheckinInput,
 ): Promise<CreatedCheckin> {
   const keepNote = input.note !== null && (await isPrivateEntriesEnabled(ctx));
+  if (!keepNote && input.feeling === null && input.tags.length === 0) {
+    throw new PrivateEntriesDisabledError();
+  }
   const checkin = await insertCheckin(ctx.db, ctx.userId, {
     ...input,
     note: keepNote ? input.note : null,

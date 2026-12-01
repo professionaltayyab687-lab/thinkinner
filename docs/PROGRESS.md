@@ -150,12 +150,14 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T5.2: `POST /me/checkins` requires `feeling`; `intensity` (1–5), `tags` (unique) and `note` are optional, and an empty note counts as none. The response is the check-in plus `noteSaved` (true only when a note was sent and private notes are on). `GET /me/checkins?from&to` (`from` inclusive, `to` exclusive, newest first, cursor pagination); `DELETE /me/checkins/:id` hard-deletes (404 for other users' ids).
 - T5.2: `GET /me/journey` periods follow Pakistan time (UTC+5): the week starts Monday 00:00, the month on the 1st; each period returns `since`, `lessonsCompleted`, `exercisesPractised`, `checkins`. Lessons and exercises are counted from activity events, check-ins from the `checkins` table, so a deleted check-in no longer counts. Recent activity drops events of deleted check-ins (events are append-only) and has `title`/`slug` null for check-ins and removed content.
 - T5.2: suggestion rules live in `progress/progress.journey.ts`, in priority order: latest check-in tags (topic's first uncompleted lesson, else the topic; health/other point to an exercise), onboarding intents (topic; `practise` points to an exercise; `find_professional` has no rule yet), then slow breathing as the default. Each suggestion carries `reason` and `basis` so the UI can explain it. Rules point to the demo seed slugs; a slug with no published content is skipped.
+- T5.2 (decided with the user): `feeling` is optional so every step can be skipped (migration `checkins_optional_feeling`). A check-in needs at least a feeling, a tag or a note, and intensity needs a feeling (DB checks and Zod refinements). If the note was the only input and private notes are off, nothing is stored: 422 `PRIVATE_ENTRIES_DISABLED`.
 - T5.2: `progress` and `checkins` import each other (journey reads check-ins; check-ins record activity). Both uses happen inside functions, so the ESM cycle is safe.
 
 ## Follow-ups / tech debt
 
 - T5.1: `npm run db:push` (user, with approval) if the `checkins` migration is not on the dev project yet; `database.ts` with `checkins` is committed in T5.2.
-- T5.2: the `checkins.feeling` column is NOT NULL, but T5.3 says every step is skippable. Either T5.3 requires a feeling before saving, or a later migration makes `feeling` nullable.
+- T5.2: run `npm run db:push` and `npm run db:types` (user, with approval) for `checkins_optional_feeling`; `database.ts` was hand-edited as a stopgap (`feeling` nullable) and regeneration should match it.
+- T5.3: if the feeling is skipped, skip the intensity step; if everything is skipped, show the confirmation without calling the API. Offer the note step only with private notes on (a note-only check-in with notes off gets 422).
 - T5.2: suggestion rules use fixed content slugs (`stress`, `sleep`, `slow-breathing`…). When real content replaces the demo seed, check the slugs or move the mapping to content metadata (e.g. topic tags).
 - T5.2: activity events of deleted check-ins stay in `activity_events` (no delete policy). They are hidden in the journey; consider deleting them along with the check-in (policy or trigger) for full removal.
 - M4: My Journey (M5) should list saved private entries with a delete action (`GET`/`DELETE /me/private-entries` exist).
@@ -215,6 +217,7 @@ These block later work, not M0.
 
 ## Session log (newest first, one line each)
 
+- 2026-12-01: T5.2 fix: check-in `feeling` made optional (migration with not-empty and intensity-needs-feeling checks), API validation and service updated to match.
 - 2026-12-01: T5.2 done: `checkins` module (create with note opt-in, list by date range, delete, `checkin_completed` event) and `GET /me/journey` (week/month counts in Pakistan time, recent activity with titles, private entries count, up to 3 rule-based suggestions in `progress.journey.ts`).
 - 2026-12-01: T5.1 done: `checkins` migration (fixed feelings/tags, optional intensity and sensitive note, owner-only RLS with opt-in guard on notes, `(user_id, created_at desc)` index) and `checkin_completed` activity type.
 - 2026-11-30: pgTAP RLS tests run against the dev project (content 16/16, identity 9/9, consent/audit 9/9), all rolled back; fixed two anon assertions and scoped catalogue checks to test rows.

@@ -28,7 +28,7 @@ export type CheckinTag = (typeof CHECKIN_TAGS)[number];
 /** The note is SENSITIVE: never log, audit or send it anywhere except back to its owner. */
 export type Checkin = {
   id: string;
-  feeling: CheckinFeeling;
+  feeling: CheckinFeeling | null;
   intensity: number | null;
   tags: CheckinTag[];
   note: string | null;
@@ -36,7 +36,7 @@ export type Checkin = {
 };
 
 export type CheckinInput = {
-  feeling: CheckinFeeling;
+  feeling: CheckinFeeling | null;
   intensity: number | null;
   tags: CheckinTag[];
   note: string | null;
