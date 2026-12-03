@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M6, Professionals & booking requests (`milestones/M6-professionals.md`)
-**Next task:** T6.1
+**Next task:** T6.2
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -22,7 +22,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 
 | Task | Title | Status |
 |---|---|---|
-| T6.1 | Database: professionals, availability, bookings | pending |
+| T6.1 | Database: professionals, availability, bookings | done |
 | T6.2 | Backend: professionals and verification | pending |
 | T6.3 | Backend: booking requests | pending |
 | T6.4 | Admin: professionals | pending |
@@ -161,6 +161,12 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T5.4: nothing set lessons to `started` before, so opening a lesson with no progress now marks it started (`useStartLesson`, once per mount); "unfinished" = the most recently updated `started` lesson that is still published. Home resolves its slug from `GET /lessons?limit=100` (only when a started lesson exists).
 - T5.4: home's next step is computed on the server (`features/home/api/next-action-inputs.ts`): unfinished lesson → first journey suggestion with reason `checkin_tag` → intents. Each input falls back to none if its API call fails. Server fetchers live in `features/learn/server.ts` and `features/journey/server.ts`, outside the client-imported indexes.
 - T5.4: `/journey` composes three feature parts: `JourneyOverview` (journey: week/month counts in words, only non-zero lines, suggestions with their reason, recent activity), `CheckinHistory` (checkins: feeling with the intensity word, tags, note; delete) and `PrivateEntryList` (self-help: view in a dialog, delete). Lists page 20 at a time with "Show more". Deletes use a shared `ConfirmDeleteButton` and refresh the journey.
+- T6.1: `professional_profiles` rows are created only by the admin API (service role); professionals can update their own profile fields but not `verification_status`, `verified_*` or `is_demo` (column grants).
+- T6.1: `session_formats` limited to `online` | `in_person`; specialties and languages are free text (max 15 / 10 items). Text length limits added on profile fields.
+- T6.1: an `after update of status` trigger on `booking_requests` syncs the slot (confirmed → booked; declined/cancelled → open), so consumer cancellations need no service client. Transition rules stay in the T6.3 service.
+- T6.1: professionals can insert/update/delete only `open` or `cancelled` slots; `held`/`booked` change only via `request_booking()` and the trigger. Slot FK from bookings is composite `(slot_id, professional_id)` and `no action`, so slots with booking history can't be deleted.
+- T6.1: `request_booking()` raises `P0001` with message `not_authenticated` | `slot_unavailable` | `professional_not_verified` | `self_booking` for the API to map.
+- T6.1: verified profiles are fully readable by anon (incl. `verified_by`); the API returns only DTO fields.
 
 ## Follow-ups / tech debt
 
@@ -211,6 +217,9 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - Supabase Auth settings (hosted): add `http://localhost:3000/auth/callback` (and later prod URLs) to the redirect allow-list and set minimum password length to 8. Email confirmation is off for now (D-017).
 - T3.3: `CurrentUserGreeting`, `SignOutButton` (if unused elsewhere) and `auth.greeting` messages are no longer used by home; remove them.
 - `URGENT_HELP_PATH` is `/urgent-help` but T3.5 specifies `/help`; align the constant (and onboarding links) in T3.5.
+- T6.1: professionals can't see consumer names on their bookings via RLS (profiles are owner-only); T6.3 needs a narrow read (service client or a definer function).
+- T6.1: a consumer can't see a professional's profile once it is no longer verified (e.g. suspended with an active booking); decide in T6.3.
+- T6.1: pgTAP RLS tests for the professionals migration (at M6 close).
 
 ## Waiting on the founder
 
@@ -226,6 +235,7 @@ These block later work, not M0.
 - A domain and email provider for auth emails (confirmation, password reset); see D-017
 
 ## Session log (newest first, one line each)
+- 2026-12-03: T6.1 done: `professionals` migration (profiles, credential_reviews, availability_slots with no-overlap exclusion, booking_requests with active-slot unique index, `request_booking()`, slot sync trigger, RLS, grants); not pushed yet.
 
 - 2026-12-01: pgTAP `checkins_rls.test.sql` run against the dev project (11/11), same rollback-only method as M4; no test rows left behind.
 - 2026-12-01: M5 closed (T5.5): backend (129 tests) and frontend (90) pass typecheck, lint, tests and build; added check-in route tests (note discarded when opted out, owner-only list/delete, 401/400/404), journey period and suggestion-rule tests, `checkins_rls` pgTAP, next-action priority and check-in skip-path tests; admin untouched; browser checks left to the user.
