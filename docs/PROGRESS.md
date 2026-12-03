@@ -235,7 +235,7 @@ These block later work, not M0.
 - A domain and email provider for auth emails (confirmation, password reset); see D-017
 
 ## Session log (newest first, one line each)
-- 2026-12-03: T6.1 done: `professionals` migration (profiles, credential_reviews, availability_slots with no-overlap exclusion, booking_requests with active-slot unique index, `request_booking()`, slot sync trigger, RLS, grants); not pushed yet.
+- 2026-12-03: T6.1 done: `professionals` migration (profiles, credential_reviews, availability_slots with no-overlap exclusion, booking_requests with active-slot unique index, `request_booking()`, slot sync trigger, RLS, grants); pushed to the dev project, types regenerated.
 
 - 2026-12-01: pgTAP `checkins_rls.test.sql` run against the dev project (11/11), same rollback-only method as M4; no test rows left behind.
 - 2026-12-01: M5 closed (T5.5): backend (129 tests) and frontend (90) pass typecheck, lint, tests and build; added check-in route tests (note discarded when opted out, owner-only list/delete, 401/400/404), journey period and suggestion-rule tests, `checkins_rls` pgTAP, next-action priority and check-in skip-path tests; admin untouched; browser checks left to the user.

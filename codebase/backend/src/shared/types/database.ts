@@ -48,6 +48,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -72,16 +73,17 @@ export type Database = {
           actor_id: string | null
           created_at: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           target_id: string | null
           target_type: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           created_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           target_id?: string | null
           target_type: string
         }
@@ -90,11 +92,102 @@ export type Database = {
           actor_id?: string | null
           created_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           target_id?: string | null
           target_type?: string
         }
         Relationships: []
+      }
+      availability_slots: {
+        Row: {
+          created_at: string
+          ends_at: string
+          id: string
+          professional_id: string
+          starts_at: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ends_at: string
+          id?: string
+          professional_id: string
+          starts_at: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string
+          id?: string
+          professional_id?: string
+          starts_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "availability_slots_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professional_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      booking_requests: {
+        Row: {
+          consumer_id: string
+          created_at: string
+          decided_at: string | null
+          id: string
+          message: string | null
+          professional_id: string
+          slot_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          consumer_id: string
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          message?: string | null
+          professional_id: string
+          slot_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          consumer_id?: string
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          message?: string | null
+          professional_id?: string
+          slot_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_requests_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professional_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "booking_requests_slot_id_professional_id_fkey"
+            columns: ["slot_id", "professional_id"]
+            isOneToOne: false
+            referencedRelation: "availability_slots"
+            referencedColumns: ["id", "professional_id"]
+          },
+        ]
       }
       checkins: {
         Row: {
@@ -107,6 +200,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           feeling?: string | null
@@ -138,6 +232,7 @@ export type Database = {
           user_id: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           granted: boolean
@@ -177,6 +272,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           document_path: string
@@ -203,6 +299,42 @@ export type Database = {
         }
         Relationships: []
       }
+      credential_reviews: {
+        Row: {
+          created_at: string
+          decision: string
+          id: string
+          internal_notes: string | null
+          professional_id: string
+          reviewer_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decision: string
+          id?: string
+          internal_notes?: string | null
+          professional_id: string
+          reviewer_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          decision?: string
+          id?: string
+          internal_notes?: string | null
+          professional_id?: string
+          reviewer_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credential_reviews_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professional_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       exercise_completions: {
         Row: {
           completed_at: string
@@ -211,6 +343,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           created_at?: string
@@ -247,12 +380,13 @@ export type Database = {
           reviewed_by: string | null
           slug: string
           status: string
-          steps: Json
+          steps: NonNullable<Json>
           summary: string
           title: string
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -264,7 +398,7 @@ export type Database = {
           reviewed_by?: string | null
           slug: string
           status?: string
-          steps?: Json
+          steps?: NonNullable<Json>
           summary?: string
           title: string
           type: string
@@ -281,7 +415,7 @@ export type Database = {
           reviewed_by?: string | null
           slug?: string
           status?: string
-          steps?: Json
+          steps?: NonNullable<Json>
           summary?: string
           title?: string
           type?: string
@@ -296,6 +430,7 @@ export type Database = {
           lesson_id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exercise_id: string
@@ -334,6 +469,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -378,6 +514,7 @@ export type Database = {
           topic_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body_md?: string
           created_at?: string
@@ -424,7 +561,7 @@ export type Database = {
       }
       private_entries: {
         Row: {
-          content: Json
+          content: NonNullable<Json>
           created_at: string
           exercise_id: string | null
           id: string
@@ -432,8 +569,9 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          content: Json
+          content: NonNullable<Json>
           created_at?: string
           exercise_id?: string | null
           id?: string
@@ -442,7 +580,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           exercise_id?: string | null
           id?: string
@@ -460,6 +598,76 @@ export type Database = {
           },
         ]
       }
+      professional_profiles: {
+        Row: {
+          approach: string | null
+          bio: string | null
+          cancellation_policy: string | null
+          city: string | null
+          created_at: string
+          display_name: string
+          fee_pkr: number | null
+          gender: string
+          is_demo: boolean
+          languages: string[]
+          professional_type: string
+          session_formats: string[]
+          session_minutes: number
+          specialties: string[]
+          title: string | null
+          updated_at: string
+          user_id: string
+          verification_status: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          approach?: string | null
+          bio?: string | null
+          cancellation_policy?: string | null
+          city?: string | null
+          created_at?: string
+          display_name: string
+          fee_pkr?: number | null
+          gender?: string
+          is_demo?: boolean
+          languages?: string[]
+          professional_type: string
+          session_formats?: string[]
+          session_minutes?: number
+          specialties?: string[]
+          title?: string | null
+          updated_at?: string
+          user_id: string
+          verification_status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          approach?: string | null
+          bio?: string | null
+          cancellation_policy?: string | null
+          city?: string | null
+          created_at?: string
+          display_name?: string
+          fee_pkr?: number | null
+          gender?: string
+          is_demo?: boolean
+          languages?: string[]
+          professional_type?: string
+          session_formats?: string[]
+          session_minutes?: number
+          specialties?: string[]
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+          verification_status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -471,6 +679,7 @@ export type Database = {
           save_private_entries: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deletion_requested_at?: string | null
@@ -503,6 +712,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -530,6 +740,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           granted_by?: string | null
@@ -550,6 +761,26 @@ export type Database = {
     }
     Functions: {
       has_role: { Args: { role: string }; Returns: boolean }
+      request_booking: {
+        Args: { message: string; slot_id: string }
+        Returns: {
+          consumer_id: string
+          created_at: string
+          decided_at: string | null
+          id: string
+          message: string | null
+          professional_id: string
+          slot_id: string
+          status: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "booking_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       [_ in never]: never
