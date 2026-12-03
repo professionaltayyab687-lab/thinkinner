@@ -146,3 +146,20 @@ export async function getOnboardingIntents(ctx: RequestContext): Promise<Onboard
 export async function isPrivateEntriesEnabled(ctx: RequestContext): Promise<boolean> {
   return (await getProfile(ctx.db, ctx.userId)).savePrivateEntries;
 }
+
+/**
+ * Grants a role to a user (system or admin work, e.g. the professional invite). The caller's
+ * route must sit behind `requireRole('platform_admin')` and audit the action.
+ */
+export async function grantRole(
+  userId: string,
+  role: Role,
+  grantedBy: string | null,
+): Promise<void> {
+  await grantRoleAsService(userId, role, grantedBy);
+}
+
+/** Account email for admin screens; null when the user or the email is missing. */
+export async function getUserEmail(userId: string): Promise<string | null> {
+  return getUserEmailAsService(userId);
+}

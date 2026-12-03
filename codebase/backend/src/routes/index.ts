@@ -5,6 +5,12 @@ import { meCheckinsRouter } from '../modules/checkins/index.js';
 import { consentRouter, ownConsentsRouter } from '../modules/consent/index.js';
 import { lessonsAdminRouter, lessonsRouter, topicsRouter } from '../modules/content/index.js';
 import { exercisesAdminRouter, exercisesRouter } from '../modules/exercises/index.js';
+import {
+  meAvailabilityRouter,
+  meProfessionalProfileRouter,
+  professionalsAdminRouter,
+  professionalsRouter,
+} from '../modules/professionals/index.js';
 import { meProgressRouter } from '../modules/progress/index.js';
 import {
   deletionRequestsAdminRouter,
@@ -24,6 +30,8 @@ publicRoutes.get('/health', (_req, res) => {
 publicRoutes.use('/topics', topicsRouter);
 publicRoutes.use('/lessons', lessonsRouter);
 publicRoutes.use('/exercises', exercisesRouter);
+// Verified professionals only; read with the anon client.
+publicRoutes.use('/professionals', professionalsRouter);
 
 // Admin routes: platform admins and moderators; each router narrows the roles further.
 const adminRoutes = Router();
@@ -33,6 +41,7 @@ adminRoutes.use('/audit-logs', auditAdminRouter);
 adminRoutes.use('/deletion-requests', deletionRequestsAdminRouter);
 adminRoutes.use('/exercises', exercisesAdminRouter);
 adminRoutes.use('/lessons', lessonsAdminRouter);
+adminRoutes.use('/professionals', professionalsAdminRouter);
 adminRoutes.use('/users', usersAdminRouter);
 
 // Authenticated routes: every request below needs a valid access token.
@@ -43,6 +52,8 @@ authenticatedRoutes.use('/users', usersRouter);
 authenticatedRoutes.use('/consent', consentRouter);
 authenticatedRoutes.use('/me/consents', ownConsentsRouter);
 authenticatedRoutes.use('/me/checkins', meCheckinsRouter);
+authenticatedRoutes.use('/me/professional-profile', meProfessionalProfileRouter);
+authenticatedRoutes.use('/me/availability', meAvailabilityRouter);
 authenticatedRoutes.use('/me', meProgressRouter);
 authenticatedRoutes.use('/admin', adminRoutes);
 

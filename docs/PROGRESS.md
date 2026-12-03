@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M6, Professionals & booking requests (`milestones/M6-professionals.md`)
-**Next task:** T6.2
+**Next task:** T6.3
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -23,7 +23,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | Task | Title | Status |
 |---|---|---|
 | T6.1 | Database: professionals, availability, bookings | done |
-| T6.2 | Backend: professionals and verification | pending |
+| T6.2 | Backend: professionals and verification | done |
 | T6.3 | Backend: booking requests | pending |
 | T6.4 | Admin: professionals | pending |
 | T6.5 | Frontend: directory and booking requests | pending |
@@ -167,6 +167,12 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T6.1: professionals can insert/update/delete only `open` or `cancelled` slots; `held`/`booked` change only via `request_booking()` and the trigger. Slot FK from bookings is composite `(slot_id, professional_id)` and `no action`, so slots with booking history can't be deleted.
 - T6.1: `request_booking()` raises `P0001` with message `not_authenticated` | `slot_unavailable` | `professional_not_verified` | `self_booking` for the API to map.
 - T6.1: verified profiles are fully readable by anon (incl. `verified_by`); the API returns only DTO fields.
+- T6.2: the invite body also takes `professionalType` (the column is required and professionals have no grant to set it). No `redirectTo` on the invite: it uses the Supabase Site URL until auth hardening.
+- T6.2: inviting an email that already has an account reuses that account (role granted, profile created); a second profile is a 409.
+- T6.2: transitions: submit `invited`|`rejected` → `pending` (needs bio, a language and a session format); verify `pending`|`suspended` → `verified`; reject `pending` → `rejected`; suspend `verified` → `suspended`. Optional `notes` go to `credential_reviews` only. Admins can't review their own profile.
+- T6.2: profile edits by a verified professional go live without re-review.
+- T6.2: directory sorts by profile `created_at`; `specialty`/`language` filters are exact (case-sensitive) array matches; `maxFee` excludes profiles without a fee.
+- T6.2: `GET /me/availability?from&to` defaults to now → +60 days (max 92); slots last 15–240 min, up to 180 days ahead, one slot per POST. Deleting an open slot with booking history cancels it instead.
 
 ## Follow-ups / tech debt
 
@@ -220,6 +226,9 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T6.1: professionals can't see consumer names on their bookings via RLS (profiles are owner-only); T6.3 needs a narrow read (service client or a definer function).
 - T6.1: a consumer can't see a professional's profile once it is no longer verified (e.g. suspended with an active booking); decide in T6.3.
 - T6.1: pgTAP RLS tests for the professionals migration (at M6 close).
+- T6.2: no `GET /admin/professionals/:id` (with credential review history) yet; add it if T6.4 needs it. Admin emails are fetched per row via the auth admin API.
+- T6.2: specialty/language values are free text; consider fixed lists (or case-insensitive matching) before the directory filters are built in T6.5.
+- T6.2: integration tests for the professionals endpoints (at M6 close).
 
 ## Waiting on the founder
 
@@ -235,6 +244,7 @@ These block later work, not M0.
 - A domain and email provider for auth emails (confirmation, password reset); see D-017
 
 ## Session log (newest first, one line each)
+- 2026-12-03: T6.2 done: `professionals` module (public directory and profile, own profile/submit/availability, admin invite/list/verify/reject/suspend with credential reviews and audit).
 - 2026-12-03: T6.1 done: `professionals` migration (profiles, credential_reviews, availability_slots with no-overlap exclusion, booking_requests with active-slot unique index, `request_booking()`, slot sync trigger, RLS, grants); pushed to the dev project, types regenerated.
 
 - 2026-12-01: pgTAP `checkins_rls.test.sql` run against the dev project (11/11), same rollback-only method as M4; no test rows left behind.
