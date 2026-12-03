@@ -15,6 +15,7 @@ import {
   type ProfessionalFilters,
   type ProfessionalProfile,
   type ProfessionalProfileUpdate,
+  type ProfessionalRef,
   type ProfessionalSummary,
   type PublicSlot,
   type Slot,
@@ -205,6 +206,38 @@ export async function listOpenSlots(
     .parse(data)
     .map(toSlot)
     .map(({ id, startsAt, endsAt }) => ({ id, startsAt, endsAt }));
+}
+
+/**
+ * Name, title and type of the given professionals, whatever their verification status, so a
+ * consumer still sees who a booking is with after the profile leaves the directory.
+ */
+export async function listProfessionalRefsAsService(
+  userIds: string[],
+): Promise<ProfessionalRef[]> {
+  if (userIds.length === 0) return [];
+  // RLS bypass: non-verified profiles are hidden from consumers; only these three fields are read.
+  const { data, error } = await serviceClient
+    .from('professional_profiles')
+    .select('user_id, display_name, title, professional_type')
+    .in('user_id', userIds);
+  if (error) throw toAppError(error);
+  return z
+    .array(
+      z.object({
+        user_id: z.string(),
+        display_name: z.string(),
+        title: z.string().nullable(),
+        professional_type: z.enum(PROFESSIONAL_TYPES),
+      }),
+    )
+    .parse(data)
+    .map((r) => ({
+      id: r.user_id,
+      displayName: r.display_name,
+      title: r.title,
+      professionalType: r.professional_type,
+    }));
 }
 
 // Own and admin profiles ------------------------------------------------------

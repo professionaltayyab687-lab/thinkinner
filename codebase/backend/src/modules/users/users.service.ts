@@ -13,6 +13,7 @@ import { listMissingRequiredConsents } from '../consent/index.js';
 import {
   deleteAuthUserAsService,
   findUserIdByEmailAsService,
+  getDisplayNamesAsService,
   getProfile,
   grantRoleAsService,
   getUserEmailAsService,
@@ -162,4 +163,9 @@ export async function grantRole(
 /** Account email for admin screens; null when the user or the email is missing. */
 export async function getUserEmail(userId: string): Promise<string | null> {
   return getUserEmailAsService(userId);
+}
+
+/** Display names by user id, for the professional's view of booking requests. Role-guarded routes only. */
+export async function getDisplayNames(userIds: string[]): Promise<Map<string, string | null>> {
+  return getDisplayNamesAsService([...new Set(userIds)]);
 }

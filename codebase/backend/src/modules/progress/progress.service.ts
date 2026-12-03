@@ -32,6 +32,7 @@ import {
   deletePrivateEntry,
   findLessonProgress,
   insertActivityEvent,
+  insertActivityEventAsService,
   insertExerciseCompletion,
   insertPrivateEntry,
   listActivitySince,
@@ -61,6 +62,14 @@ import type {
 /** Records a journey event (type, reference, time; never free text). */
 export async function recordActivity(ctx: RequestContext, event: ActivityEventInput): Promise<void> {
   await insertActivityEvent(ctx.db, ctx.userId, event);
+}
+
+/** Records a journey event for another user (the actor is not the owner). Role-guarded routes only. */
+export async function recordActivityForUserAsService(
+  userId: string,
+  event: ActivityEventInput,
+): Promise<void> {
+  await insertActivityEventAsService(userId, event);
 }
 
 export async function getMyLessonProgress(ctx: RequestContext): Promise<LessonProgress[]> {

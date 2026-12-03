@@ -22,8 +22,25 @@ export type ExerciseCompletionSummary = {
   lastCompletedAt: string;
 };
 
-export type ActivityEventType = 'lesson_completed' | 'exercise_completed' | 'checkin_completed';
-export type ActivityRefType = 'lesson' | 'exercise' | 'checkin';
+/** Values of the activity_events check constraints. Keep both in sync. */
+export const ACTIVITY_EVENT_TYPES = [
+  'lesson_completed',
+  'exercise_completed',
+  'checkin_completed',
+  'booking_requested',
+  'booking_confirmed',
+] as const;
+export type ActivityEventType = (typeof ACTIVITY_EVENT_TYPES)[number];
+
+/** Events shown in the journey's recent activity (booking events are not shown there yet). */
+export const JOURNEY_EVENT_TYPES = [
+  'lesson_completed',
+  'exercise_completed',
+  'checkin_completed',
+] as const satisfies readonly ActivityEventType[];
+
+export const ACTIVITY_REF_TYPES = ['lesson', 'exercise', 'checkin', 'booking_request'] as const;
+export type ActivityRefType = (typeof ACTIVITY_REF_TYPES)[number];
 
 export type ActivityEventInput = {
   type: ActivityEventType;

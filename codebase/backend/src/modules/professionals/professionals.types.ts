@@ -40,6 +40,14 @@ export type ProfessionalSummary = {
   isDemo: boolean;
 };
 
+/** Who a booking is with, as the consumer sees it. */
+export type ProfessionalRef = {
+  id: string;
+  displayName: string;
+  title: string | null;
+  professionalType: ProfessionalType;
+};
+
 export type PublicSlot = { id: string; startsAt: string; endsAt: string };
 
 /** Public profile page: the card, the long texts and open slots. */

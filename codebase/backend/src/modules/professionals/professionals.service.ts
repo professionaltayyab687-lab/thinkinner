@@ -14,6 +14,7 @@ import {
   insertSlot,
   inviteUserAsService,
   listOpenSlots,
+  listProfessionalRefsAsService,
   listOwnSlots,
   listProfiles,
   listVerifiedProfessionals,
@@ -28,6 +29,7 @@ import type {
   ProfessionalFilters,
   ProfessionalProfile,
   ProfessionalProfileUpdate,
+  ProfessionalRef,
   ProfessionalSummary,
   Slot,
   VerificationAction,
@@ -99,6 +101,12 @@ function toPublicSummary(p: ProfessionalSummary): ProfessionalSummary {
 }
 
 // Professional (own profile and availability) ---------------------------------
+
+/** Booking counterpart names by id. Role-guarded routes only (reads with the service client). */
+export async function getProfessionalRefs(ids: string[]): Promise<Map<string, ProfessionalRef>> {
+  const refs = await listProfessionalRefsAsService([...new Set(ids)]);
+  return new Map(refs.map((r) => [r.id, r]));
+}
 
 export async function getOwnProfile(ctx: RequestContext): Promise<ProfessionalProfile> {
   return getProfile(ctx.db, ctx.userId);

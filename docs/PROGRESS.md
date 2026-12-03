@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M6, Professionals & booking requests (`milestones/M6-professionals.md`)
-**Next task:** T6.3
+**Next task:** T6.4
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -24,7 +24,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 |---|---|---|
 | T6.1 | Database: professionals, availability, bookings | done |
 | T6.2 | Backend: professionals and verification | done |
-| T6.3 | Backend: booking requests | pending |
+| T6.3 | Backend: booking requests | done |
 | T6.4 | Admin: professionals | pending |
 | T6.5 | Frontend: directory and booking requests | pending |
 | T6.6 | Frontend: professional portal | pending |
@@ -173,6 +173,10 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T6.2: profile edits by a verified professional go live without re-review.
 - T6.2: directory sorts by profile `created_at`; `specialty`/`language` filters are exact (case-sensitive) array matches; `maxFee` excludes profiles without a fee.
 - T6.2: `GET /me/availability?from&to` defaults to now → +60 days (max 92); slots last 15–240 min, up to 180 days ahead, one slot per POST. Deleting an open slot with booking history cancels it instead.
+- T6.3: transitions (`bookings.state.ts`): consumer cancel `requested`|`confirmed` → `cancelled_by_user`; professional confirm `requested` → `confirmed`, decline `requested` → `declined` or `confirmed` → `cancelled_by_professional`, complete `confirmed` → `completed`. Confirm/cancel only before the slot starts, complete only after; decline any time. Confirming needs a verified profile. Slot status follows via the T6.1 trigger.
+- T6.3: `booking_confirmed` is recorded in the consumer's journey (service client, from the professional's route); new migration extends the activity_events checks (`booking_request` ref type). Booking events are not shown in the journey's recent activity yet.
+- T6.3: the professional sees only the consumer's display name and message (no consumer id); the consumer sees the professional's name, title and type even after the profile is no longer verified (both read with the service client on `requireRole` routes).
+- T6.3: `request_booking` errors: `slot_unavailable` (or a lost race) → 409, `professional_not_verified` → 404, `self_booking` → 422. Lists are newest request first with an optional `status` filter.
 
 ## Follow-ups / tech debt
 
@@ -229,6 +233,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T6.2: no `GET /admin/professionals/:id` (with credential review history) yet; add it if T6.4 needs it. Admin emails are fetched per row via the auth admin API.
 - T6.2: specialty/language values are free text; consider fixed lists (or case-insensitive matching) before the directory filters are built in T6.5.
 - T6.2: integration tests for the professionals endpoints (at M6 close).
+- T6.3: integration tests for the booking lifecycle (at M6 close).
+- T6.3: no reminders/notifications on booking changes yet; journey UI may want to show booking events later.
 
 ## Waiting on the founder
 
@@ -244,6 +250,7 @@ These block later work, not M0.
 - A domain and email provider for auth emails (confirmation, password reset); see D-017
 
 ## Session log (newest first, one line each)
+- 2026-12-03: T6.3 done: `bookings` module (request, my bookings, cancel; professional requests list and confirm/decline/complete via one state machine), booking activity events migration.
 - 2026-12-03: T6.2 done: `professionals` module (public directory and profile, own profile/submit/availability, admin invite/list/verify/reject/suspend with credential reviews and audit).
 - 2026-12-03: T6.1 done: `professionals` migration (profiles, credential_reviews, availability_slots with no-overlap exclusion, booking_requests with active-slot unique index, `request_booking()`, slot sync trigger, RLS, grants); pushed to the dev project, types regenerated.
 

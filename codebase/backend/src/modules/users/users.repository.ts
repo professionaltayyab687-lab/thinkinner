@@ -191,3 +191,21 @@ export async function grantRoleAsService(
     );
   if (error) throw toAppError(error);
 }
+
+/**
+ * Display names of the given users (null when not set). Used to show a consumer's name to the
+ * professional on their booking request; nothing else from the profile is read.
+ */
+export async function getDisplayNamesAsService(
+  userIds: string[],
+): Promise<Map<string, string | null>> {
+  if (userIds.length === 0) return new Map();
+  // RLS bypass: profiles are owner-only; the professional on a booking may see the name only.
+  const { data, error } = await serviceClient
+    .from('profiles')
+    .select('id, display_name')
+    .in('id', userIds);
+  if (error) throw toAppError(error);
+  const rows = z.array(z.object({ id: z.string(), display_name: z.string().nullable() })).parse(data);
+  return new Map(rows.map((r) => [r.id, r.display_name]));
+}

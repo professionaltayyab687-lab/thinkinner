@@ -1,6 +1,11 @@
 import { Router } from 'express';
 import { auditAdminRouter } from '../modules/audit/index.js';
 import { authenticate, requireRole } from '../modules/auth/index.js';
+import {
+  bookingRequestsRouter,
+  meBookingsRouter,
+  meProfessionalRequestsRouter,
+} from '../modules/bookings/index.js';
 import { meCheckinsRouter } from '../modules/checkins/index.js';
 import { consentRouter, ownConsentsRouter } from '../modules/consent/index.js';
 import { lessonsAdminRouter, lessonsRouter, topicsRouter } from '../modules/content/index.js';
@@ -54,6 +59,9 @@ authenticatedRoutes.use('/me/consents', ownConsentsRouter);
 authenticatedRoutes.use('/me/checkins', meCheckinsRouter);
 authenticatedRoutes.use('/me/professional-profile', meProfessionalProfileRouter);
 authenticatedRoutes.use('/me/availability', meAvailabilityRouter);
+authenticatedRoutes.use('/me/bookings', meBookingsRouter);
+authenticatedRoutes.use('/me/professional/requests', meProfessionalRequestsRouter);
+authenticatedRoutes.use('/booking-requests', bookingRequestsRouter);
 authenticatedRoutes.use('/me', meProgressRouter);
 authenticatedRoutes.use('/admin', adminRoutes);
 

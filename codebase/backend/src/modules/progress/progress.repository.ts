@@ -1,23 +1,26 @@
 import { z } from 'zod';
-import type { UserScopedClient } from '../../integrations/supabase/index.js';
+import { serviceClient, type UserScopedClient } from '../../integrations/supabase/index.js';
 import { NotFoundError } from '../../shared/errors/app-error.js';
 import { toAppError } from '../../shared/errors/db-error.js';
 import type { CursorPosition } from '../../shared/http/cursor.js';
 import { reflectionContentSchema, thoughtRecordContentSchema } from './progress.schemas.js';
-import type {
-  ActivityEvent,
-  ActivityEventInput,
-  ActivityEventType,
-  ExerciseCompletion,
-  LessonProgress,
-  LessonProgressStatus,
-  PrivateEntry,
-  PrivateEntryInput,
-  PrivateEntryKind,
+import {
+  ACTIVITY_EVENT_TYPES,
+  ACTIVITY_REF_TYPES,
+  JOURNEY_EVENT_TYPES,
+  type ActivityEvent,
+  type ActivityEventInput,
+  type ActivityEventType,
+  type ExerciseCompletion,
+  type LessonProgress,
+  type LessonProgressStatus,
+  type PrivateEntry,
+  type PrivateEntryInput,
+  type PrivateEntryKind,
 } from './progress.types.js';
 
 // Every query runs on the caller's user-scoped client and filters on the caller's id; RLS limits
-// all of these tables to their owner as well.
+// all of these tables to their owner as well. The one exception is `insertActivityEventAsService`.
 
 type Db = UserScopedClient;
 
@@ -145,10 +148,28 @@ export async function insertActivityEvent(
   if (error) throw toAppError(error);
 }
 
+/**
+ * Records an event in another user's journey, e.g. `booking_confirmed` for the consumer when the
+ * professional confirms. Called only from routes guarded by `requireRole`.
+ */
+export async function insertActivityEventAsService(
+  userId: string,
+  event: ActivityEventInput,
+): Promise<void> {
+  // RLS bypass: activity_events only accepts inserts from the owner; the actor here is someone else.
+  const { error } = await serviceClient.from('activity_events').insert({
+    user_id: userId,
+    type: event.type,
+    ref_type: event.refType,
+    ref_id: event.refId,
+  });
+  if (error) throw toAppError(error);
+}
+
 const activityRowSchema = z.object({
   id: z.string(),
-  type: z.enum(['lesson_completed', 'exercise_completed', 'checkin_completed']),
-  ref_type: z.enum(['lesson', 'exercise', 'checkin']),
+  type: z.enum(ACTIVITY_EVENT_TYPES),
+  ref_type: z.enum(ACTIVITY_REF_TYPES),
   ref_id: z.string(),
   created_at: z.string(),
 });
@@ -168,6 +189,7 @@ export async function listRecentActivity(
     .from('activity_events')
     .select('id, type, ref_type, ref_id, created_at')
     .eq('user_id', userId)
+    .in('type', [...JOURNEY_EVENT_TYPES])
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
     .limit(limit);

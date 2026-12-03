@@ -4,10 +4,13 @@ export {
   professionalsAdminRouter,
   professionalsRouter,
 } from './professionals.routes.js';
-export { getProfessional } from './professionals.service.js';
+export { getOwnProfile, getProfessional, getProfessionalRefs } from './professionals.service.js';
 export type {
   ProfessionalDetail,
+  ProfessionalProfile,
+  ProfessionalRef,
   ProfessionalSummary,
   PublicSlot,
   Slot,
+  SlotStatus,
 } from './professionals.types.js';
