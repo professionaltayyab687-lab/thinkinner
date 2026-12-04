@@ -174,6 +174,30 @@ export async function listVerifiedProfessionals(
   return z.array(z.unknown()).parse(data).map(toSummary);
 }
 
+/** The soonest open slot start (between now and `until`) per professional id. */
+export async function listNextOpenSlotStarts(
+  db: Db,
+  professionalIds: string[],
+  until: string,
+): Promise<Map<string, string>> {
+  const next = new Map<string, string>();
+  if (professionalIds.length === 0) return next;
+  const { data, error } = await db
+    .from('availability_slots')
+    .select('professional_id, starts_at')
+    .in('professional_id', professionalIds)
+    .eq('status', 'open')
+    .gt('starts_at', new Date().toISOString())
+    .lt('starts_at', until)
+    .order('starts_at', { ascending: true });
+  if (error) throw toAppError(error);
+  const rows = z.array(z.object({ professional_id: z.string(), starts_at: z.string() })).parse(data);
+  for (const row of rows) {
+    if (!next.has(row.professional_id)) next.set(row.professional_id, row.starts_at);
+  }
+  return next;
+}
+
 /** A verified profile, or NotFound. */
 export async function getVerifiedProfile(db: Db, userId: string): Promise<ProfessionalProfile> {
   const { data, error } = await db

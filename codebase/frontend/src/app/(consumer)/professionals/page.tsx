@@ -1,13 +1,30 @@
 import type { Metadata } from 'next';
-import { UsersIcon } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 
-import { PlaceholderPage, placeholderTitle } from '@/components/layout/placeholder-page';
+import {
+  DirectoryErrorView,
+  DirectoryView,
+  fetchProfessionals,
+  parseDirectoryFilters,
+} from '@/features/professionals';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: await placeholderTitle('professionals') };
+  const t = await getTranslations('professionals');
+  return { title: t('title') };
 }
 
-/** Placeholder until the professionals feature lands. */
-export default function ProfessionalsRoute() {
-  return <PlaceholderPage page="professionals" icon={UsersIcon} />;
+export default async function ProfessionalsRoute({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const filters = parseDirectoryFilters(await searchParams);
+
+  let professionals;
+  try {
+    professionals = await fetchProfessionals(filters);
+  } catch {
+    return <DirectoryErrorView />;
+  }
+  return <DirectoryView filters={filters} professionals={professionals} />;
 }

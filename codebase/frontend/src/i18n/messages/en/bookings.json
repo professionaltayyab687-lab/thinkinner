@@ -1,0 +1,51 @@
+{
+  "title": "Bookings",
+  "description": "Your requests to book a session with a professional.",
+  "loadError": "We couldn't load your bookings. Check your connection and try again.",
+  "unknownProfessional": "Professional no longer listed",
+  "status": {
+    "requested": "Waiting for a reply",
+    "confirmed": "Confirmed",
+    "declined": "Declined",
+    "cancelled_by_user": "Cancelled by you",
+    "cancelled_by_professional": "Cancelled by the professional",
+    "completed": "Completed"
+  },
+  "empty": {
+    "title": "No bookings yet",
+    "description": "When you send a booking request, it will be listed here.",
+    "cta": "Find a professional"
+  },
+  "cancel": {
+    "action": "Cancel request",
+    "actionName": "to {name}",
+    "title": "Cancel this request?",
+    "description": "Your request to {name} will be cancelled and the time will be released.",
+    "keep": "Keep it",
+    "confirm": "Cancel request",
+    "error": "We couldn't cancel this. Check your connection and try again."
+  },
+  "request": {
+    "title": "Choose a time",
+    "reviewTitle": "Review your request",
+    "sentTitle": "Request sent",
+    "noTimes": "There are no open times in the next 14 days. Please check again later.",
+    "timeZone": "Times are shown in your time zone ({timeZone}).",
+    "chooseTime": "Choose {time} on {day}",
+    "when": "Date and time",
+    "fee": "Fee",
+    "feeOnRequest": "Fee on request",
+    "feeAmount": "PKR {fee, number} per session",
+    "noPayment": "No payment is taken now. {name} will confirm or decline your request.",
+    "messageLabel": "Message (optional)",
+    "messageNote": "{name} will see this message and your display name. Share only what you are comfortable with.",
+    "messageTooLong": "Keep your message to {max} characters or fewer.",
+    "send": "Send request",
+    "changeTime": "Choose another time",
+    "error": "We couldn't send your request. Check your connection and try again.",
+    "slotGone": "That time is no longer available. Please choose another.",
+    "sent": "Your request has been sent to {name}.",
+    "sentDescription": "You can follow its status or cancel it in Bookings.",
+    "viewBookings": "View your bookings"
+  }
+}

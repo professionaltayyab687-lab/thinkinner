@@ -1,13 +1,23 @@
 import type { Metadata } from 'next';
-import { CalendarIcon } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 
-import { PlaceholderPage, placeholderTitle } from '@/components/layout/placeholder-page';
+import { Container } from '@/components/layout/container';
+import { PageHeader } from '@/components/layout/page-header';
+import { MyBookings } from '@/features/bookings';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: await placeholderTitle('bookings') };
+  const t = await getTranslations('bookings');
+  return { title: t('title') };
 }
 
-/** Placeholder until the bookings feature lands. */
-export default function BookingsRoute() {
-  return <PlaceholderPage page="bookings" icon={CalendarIcon} />;
+export default async function BookingsRoute() {
+  const t = await getTranslations('bookings');
+  return (
+    <div className="flex flex-1 pb-12 lg:pb-16">
+      <Container className="flex flex-col gap-6">
+        <PageHeader title={t('title')} description={t('description')} />
+        <MyBookings />
+      </Container>
+    </div>
+  );
 }

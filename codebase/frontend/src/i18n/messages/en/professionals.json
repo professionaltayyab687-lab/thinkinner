@@ -1,0 +1,65 @@
+{
+  "title": "Professionals",
+  "description": "Verified professionals you can send a booking request to.",
+  "verified": "Verified",
+  "demoNote": "Example profile for testing. This is not a real professional.",
+  "feeOnRequest": "Fee on request",
+  "feeAmount": "PKR {fee, number} per session",
+  "types": {
+    "clinical_psychologist": "Clinical psychologist",
+    "counsellor": "Counsellor",
+    "psychiatrist": "Psychiatrist"
+  },
+  "formats": { "online": "Online", "in_person": "In person" },
+  "filters": {
+    "label": "Filter professionals",
+    "type": "Type",
+    "specialty": "Area of support",
+    "language": "Language",
+    "gender": "Gender preference",
+    "maxFee": "Fee per session",
+    "availability": "Availability",
+    "any": "Any",
+    "noPreference": "No preference",
+    "anyTime": "Any time",
+    "genders": { "female": "Female only", "male": "Male only" },
+    "upTo": "Up to PKR {fee, number}",
+    "withinDays": "In the next {days} days",
+    "apply": "Show results",
+    "clear": "Clear filters"
+  },
+  "card": {
+    "languages": "Languages",
+    "fee": "Fee",
+    "nextAvailable": "Next available",
+    "noTimes": "No open times in the next 14 days",
+    "notListed": "Not listed",
+    "view": "View profile",
+    "viewName": "of {name}"
+  },
+  "empty": {
+    "title": "No professionals listed yet",
+    "description": "Profiles appear here once they have been verified.",
+    "filteredTitle": "No one matches these filters",
+    "filteredDescription": "Try removing a filter to see more professionals.",
+    "backHome": "Back to home"
+  },
+  "profile": {
+    "metaTitle": "Professional profile",
+    "back": "All professionals",
+    "specialties": "Areas of support",
+    "gender": "Gender",
+    "genders": { "female": "Female", "male": "Male" },
+    "formats": "Session formats",
+    "city": "City",
+    "length": "Session length",
+    "minutes": "{minutes} minutes",
+    "about": "About",
+    "approach": "Approach",
+    "cancellationPolicy": "Cancellation policy"
+  },
+  "errors": {
+    "loadTitle": "We couldn't load this page",
+    "loadDescription": "Check your connection and try again."
+  }
+}

@@ -15,6 +15,7 @@ import {
   insertSlot,
   inviteUserAsService,
   listCredentialReviews,
+  listNextOpenSlotStarts,
   listOpenSlots,
   listProfessionalRefsAsService,
   listOwnSlots,
@@ -30,6 +31,7 @@ import type {
   InviteInput,
   ProfessionalDetail,
   ProfessionalFilters,
+  ProfessionalListItem,
   ProfessionalProfile,
   ProfessionalProfileUpdate,
   ProfessionalRef,
@@ -56,7 +58,7 @@ function daysFromNow(days: number): string {
 export async function listProfessionalPage(
   filters: Omit<ProfessionalFilters, 'availableBefore'> & { availableWithinDays?: number | undefined },
   page: PageRequest,
-): Promise<PageResult<ProfessionalSummary>> {
+): Promise<PageResult<ProfessionalListItem>> {
   const { availableWithinDays, ...rest } = filters;
   const after = page.cursor ? decodeCursor(page.cursor) : null;
   const rows = await listVerifiedProfessionals(
@@ -69,7 +71,16 @@ export async function listProfessionalPage(
     { limit: page.limit, after },
   );
   const result = toPage(rows, page.limit, (row) => ({ at: row.createdAt, id: row.id }));
-  return { items: result.items.map(toPublicSummary), nextCursor: result.nextCursor };
+  const nextSlots = await listNextOpenSlotStarts(
+    anonClient,
+    result.items.map((row) => row.id),
+    daysFromNow(PUBLIC_SLOT_DAYS),
+  );
+  const items = result.items.map((row) => ({
+    ...toPublicSummary(row),
+    nextAvailableAt: nextSlots.get(row.id) ?? null,
+  }));
+  return { items, nextCursor: result.nextCursor };
 }
 
 /** A verified profile with its open slots for the next 14 days. */

@@ -50,6 +50,9 @@ export type ProfessionalRef = {
 
 export type PublicSlot = { id: string; startsAt: string; endsAt: string };
 
+/** Directory card plus the soonest open slot in the public window (null when there is none). */
+export type ProfessionalListItem = ProfessionalSummary & { nextAvailableAt: string | null };
+
 /** Public profile page: the card, the long texts and open slots. */
 export type ProfessionalDetail = ProfessionalSummary & {
   bio: string | null;

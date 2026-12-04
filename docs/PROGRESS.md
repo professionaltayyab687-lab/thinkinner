@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M6, Professionals & booking requests (`milestones/M6-professionals.md`)
-**Next task:** T6.5
+**Next task:** T6.6
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -26,7 +26,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T6.2 | Backend: professionals and verification | done |
 | T6.3 | Backend: booking requests | done |
 | T6.4 | Admin: professionals | done |
-| T6.5 | Frontend: directory and booking requests | pending |
+| T6.5 | Frontend: directory and booking requests | done |
 | T6.6 | Frontend: professional portal | pending |
 | T6.7 | Demo professionals seed | pending |
 | T6.8 | QA: close M6 and Increment 1 | pending |
@@ -179,6 +179,10 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T6.3: `request_booking` errors: `slot_unavailable` (or a lost race) → 409, `professional_not_verified` → 404, `self_booking` → 422. Lists are newest request first with an optional `status` filter.
 - T6.4: the review page needed history, so the backend gained `GET /admin/professionals/:id` (profile plus up to 100 reviews) and `GET /admin/professionals/pending-count` (platform admin only).
 - T6.4: admin routes `/professionals` (status filter in the URL, invite dialog) and `/professionals/:id`; sidebar entry for platform admins with the pending count. Internal notes are optional for all three actions, and each action asks for confirmation. Reviewers show as short user ids. `FormField`/`describedBy` are now exported from the content feature.
+- T6.5: `GET /professionals` items gained `nextAvailableAt` (small backend change): the soonest open slot within the 14 days the profile page shows. The availability filter offers 7 or 14 days only.
+- T6.5: specialties and languages are fixed lists in `frontend/src/constants/professionals.ts`, used by the filters; T6.6 profile editing and the T6.7 seed must use the same spellings.
+- T6.5: fee filter options are up to PKR 3,000 / 5,000 / 8,000 (the API excludes profiles without a fee); the directory shows up to 100 results.
+- T6.5: booking times are formatted with the browser's time zone (`useUserTimeZone`); the picked slot is not kept in the URL.
 
 ## Follow-ups / tech debt
 
@@ -238,6 +242,10 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T6.2: integration tests for the professionals endpoints (at M6 close).
 - T6.3: integration tests for the booking lifecycle (at M6 close).
 - T6.3: no reminders/notifications on booking changes yet; journey UI may want to show booking events later.
+- T6.5: `PlaceholderPage` and `shell.placeholders` are no longer used by any route; remove them.
+- T6.5: home's `find_professional` suggestion still points to Learn and the landing professionals teaser says "Coming soon"; update both.
+- T6.5: older date displays use next-intl without a `timeZone`, which likely passes the server's zone to the client; check and reuse `useUserTimeZone`.
+- T6.5: tests for the filter parser, `groupByDay`, `canCancel` and `nextAvailableAt` (at M6 close).
 
 ## Waiting on the founder
 
@@ -253,6 +261,7 @@ These block later work, not M0.
 - A domain and email provider for auth emails (confirmation, password reset); see D-017
 
 ## Session log (newest first, one line each)
+- 2026-12-04: T6.5 done: `/professionals` (filters, cards, verified/DEMO badges), `/professionals/[id]` (profile, slots by day, request flow), `/bookings` (status, cancel); `nextAvailableAt` added to the directory API.
 - 2026-12-04: T6.4 done: admin `features/professionals` (list by status, invite dialog, review page with verify/reject/suspend, notes and history), sidebar entry with pending count; backend detail and pending-count endpoints.
 - 2026-12-03: T6.3 done: `bookings` module (request, my bookings, cancel; professional requests list and confirm/decline/complete via one state machine), booking activity events migration.
 - 2026-12-03: T6.2 done: `professionals` module (public directory and profile, own profile/submit/availability, admin invite/list/verify/reject/suspend with credential reviews and audit).
