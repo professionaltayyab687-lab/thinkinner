@@ -61,7 +61,7 @@ function toAdminExercise(row: unknown): AdminExercise {
 }
 
 /** Validated steps are plain JSON (strings, numbers); this re-checks that for the column type. */
-function toJson(steps: ExerciseSteps): Json {
+function toJson(steps: ExerciseSteps): NonNullable<Json> {
   return z.array(z.record(z.string(), z.union([z.string(), z.number()]))).parse(steps);
 }
 

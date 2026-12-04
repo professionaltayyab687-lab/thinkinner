@@ -1,8 +1,8 @@
 # Progress
 
 **Increment:** 1 (core consumer journey)
-**Current milestone:** M6, Professionals & booking requests (`milestones/M6-professionals.md`)
-**Next task:** T6.8
+**Current milestone:** none (Increment 1 closed with M6; no later milestone is defined yet)
+**Next task:** none (plan the next step: auth hardening, then Increment 2)
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -16,7 +16,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | M3 | App shell, landing & help | done |
 | M4 | Learn & self-help | done |
 | M5 | Check-ins & My Journey | done |
-| M6 | Professionals & booking requests | in progress |
+| M6 | Professionals & booking requests | done |
 
 ## Current milestone tasks (M6)
 
@@ -29,7 +29,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T6.5 | Frontend: directory and booking requests | done |
 | T6.6 | Frontend: professional portal | done |
 | T6.7 | Demo professionals seed | done |
-| T6.8 | QA: close M6 and Increment 1 | pending |
+| T6.8 | QA: close M6 and Increment 1 | done |
 
 ## In-progress notes
 
@@ -187,15 +187,21 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T6.6: `/professional` redirects to `/professional/requests`; the portal has its own header outside the consumer shell and onboarding gate; the account menu shows "Professional portal" to professionals. One profile form with fixed specialty/language lists; "Save and submit" shows while invited or rejected.
 - T6.6: slots can be added and are listed up to 90 days ahead, weekly repeat 1–12 weeks, one request per slot (refused ones are counted and reported). Cancelling an already confirmed session is not offered (the API allows it).
 - T6.7: demo professionals are inserted straight into `auth.users` (fixed `d0…` ids, `example.com` emails, no password, so nobody can sign in). Slots cover days 1–14 from the seeding date in Pakistan time; running the seed again adds later days. Loaded into the dev project on 2026-12-04 (with approval).
+- T6.8: the new database types made the exercise `steps` column non-null, which broke the backend typecheck; `toJson` now returns `NonNullable<Json>`. The fake Supabase fixture gained `in`, `contains` and `neq`.
+- T6.8: concurrent requests for one slot are tested with a mocked `request_booking`; the real guard is the row lock and unique index in the database.
+- T6.8: browser checks and e2e were not run (user preference; e2e also needs test accounts). `professionals_rls.test.sql` is written but not run.
 
 ## Follow-ups / tech debt
+
+- T6.8: run `supabase/tests/professionals_rls.test.sql` (rollback-only method used for M4/M5).
+- T6.8: run `booking-lifecycle.spec.ts` with `E2E_USER_*`, `E2E_PRO_EMAIL`, `E2E_PRO_PASSWORD`, `E2E_PRO_ID`.
+- T6.8: no test for `nextAvailableAt`.
 
 - T6.7: requests to demo professionals can't be confirmed (no sign-in); the M6 demo script and e2e need an invited test professional.
 
 - T6.6: a professional signing in again lands on `/home` (onboarding first if not done) and reaches the portal from the account menu; decide whether professionals should go straight to `/professional`.
 - T6.6: professionals accept no terms or consents when accepting an invite; add if the founder or legal review requires it.
 - T6.6: let professionals cancel a confirmed session in the portal.
-- T6.6: tests for `parseInviteHash`, `buildWeeklySlots`, `slotRangeProblem` and the profile form mapping (at M6 close).
 - T6.6: check the invite flow with a real email (default Supabase email may only deliver to project team members, D-017).
 
 - T5.4: `shell.placeholders.journey` messages and the `journey` `PlaceholderKey` are no longer used; remove them. `useSavePrivateEntry` could also refresh the journey (`privateEntriesCount`).
@@ -247,17 +253,12 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - `URGENT_HELP_PATH` is `/urgent-help` but T3.5 specifies `/help`; align the constant (and onboarding links) in T3.5.
 - T6.1: professionals can't see consumer names on their bookings via RLS (profiles are owner-only); T6.3 needs a narrow read (service client or a definer function).
 - T6.1: a consumer can't see a professional's profile once it is no longer verified (e.g. suspended with an active booking); decide in T6.3.
-- T6.1: pgTAP RLS tests for the professionals migration (at M6 close).
-- T6.4: tests for the two new admin endpoints and the admin review actions (at M6 close).
 - T6.2: admin emails are fetched per row via the auth admin API.
 - T6.2: specialty/language values are free text; consider fixed lists (or case-insensitive matching) before the directory filters are built in T6.5.
-- T6.2: integration tests for the professionals endpoints (at M6 close).
-- T6.3: integration tests for the booking lifecycle (at M6 close).
 - T6.3: no reminders/notifications on booking changes yet; journey UI may want to show booking events later.
 - T6.5: `PlaceholderPage` and `shell.placeholders` are no longer used by any route; remove them.
 - T6.5: home's `find_professional` suggestion still points to Learn and the landing professionals teaser says "Coming soon"; update both.
 - T6.5: older date displays use next-intl without a `timeZone`, which likely passes the server's zone to the client; check and reuse `useUserTimeZone`.
-- T6.5: tests for the filter parser, `groupByDay`, `canCancel` and `nextAvailableAt` (at M6 close).
 
 ## Waiting on the founder
 
@@ -273,6 +274,7 @@ These block later work, not M0.
 - A domain and email provider for auth emails (confirmation, password reset); see D-017
 
 ## Session log (newest first, one line each)
+- 2026-12-04: M6 and Increment 1 closed (T6.8): backend (161 tests), frontend (101) and admin (46) pass typecheck, lint, tests and build; added booking and professional permission tests, portal/directory helper tests, review panel test, booking e2e spec, professionals pgTAP (not run) and `docs/increment-1-demo.md`; fixed a backend type error; browser checks left to the user.
 - 2026-12-04: T6.7 done: `supabase/seeds/03_demo_professionals.sql` (6 verified DEMO professionals, roles, open slots over 14 days); loaded into the dev project.
 - 2026-12-04: T6.6 done: `/accept-invite`, professional portal (role gate, status banner, profile and submit, availability with weekly repeat, requests confirm/decline/complete).
 - 2026-12-04: T6.5 done: `/professionals` (filters, cards, verified/DEMO badges), `/professionals/[id]` (profile, slots by day, request flow), `/bookings` (status, cancel); `nextAvailableAt` added to the directory API.

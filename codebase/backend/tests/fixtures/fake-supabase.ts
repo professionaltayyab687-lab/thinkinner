@@ -77,6 +77,9 @@ export function createFakeDb(results: Record<string, TableResult>): FakeDb {
         return chain();
       },
       is: chain,
+      in: chain,
+      contains: chain,
+      neq: chain,
       ilike: chain,
       not: chain,
       lt: chain,
