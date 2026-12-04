@@ -189,11 +189,10 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T6.7: demo professionals are inserted straight into `auth.users` (fixed `d0…` ids, `example.com` emails, no password, so nobody can sign in). Slots cover days 1–14 from the seeding date in Pakistan time; running the seed again adds later days. Loaded into the dev project on 2026-12-04 (with approval).
 - T6.8: the new database types made the exercise `steps` column non-null, which broke the backend typecheck; `toJson` now returns `NonNullable<Json>`. The fake Supabase fixture gained `in`, `contains` and `neq`.
 - T6.8: concurrent requests for one slot are tested with a mocked `request_booking`; the real guard is the row lock and unique index in the database.
-- T6.8: browser checks and e2e were not run (user preference; e2e also needs test accounts). `professionals_rls.test.sql` is written but not run.
+- T6.8: browser checks and e2e were not run (user preference; e2e also needs test accounts). `professionals_rls.test.sql` was run afterwards on the dev project (see the session log).
 
 ## Follow-ups / tech debt
 
-- T6.8: run `supabase/tests/professionals_rls.test.sql` (rollback-only method used for M4/M5).
 - T6.8: run `booking-lifecycle.spec.ts` with `E2E_USER_*`, `E2E_PRO_EMAIL`, `E2E_PRO_PASSWORD`, `E2E_PRO_ID`.
 - T6.8: no test for `nextAvailableAt`.
 
@@ -274,7 +273,8 @@ These block later work, not M0.
 - A domain and email provider for auth emails (confirmation, password reset); see D-017
 
 ## Session log (newest first, one line each)
-- 2026-12-04: M6 and Increment 1 closed (T6.8): backend (161 tests), frontend (101) and admin (46) pass typecheck, lint, tests and build; added booking and professional permission tests, portal/directory helper tests, review panel test, booking e2e spec, professionals pgTAP (not run) and `docs/increment-1-demo.md`; fixed a backend type error; browser checks left to the user.
+- 2026-12-04: pgTAP `professionals_rls.test.sql` run against the dev project with approval (16/16), rolled back; checked that no test rows were left.
+- 2026-12-04: M6 and Increment 1 closed (T6.8): backend (161 tests), frontend (101) and admin (46) pass typecheck, lint, tests and build; added booking and professional permission tests, portal/directory helper tests, review panel test, booking e2e spec, professionals pgTAP and `docs/increment-1-demo.md`; fixed a backend type error; browser checks left to the user.
 - 2026-12-04: T6.7 done: `supabase/seeds/03_demo_professionals.sql` (6 verified DEMO professionals, roles, open slots over 14 days); loaded into the dev project.
 - 2026-12-04: T6.6 done: `/accept-invite`, professional portal (role gate, status banner, profile and submit, availability with weekly repeat, requests confirm/decline/complete).
 - 2026-12-04: T6.5 done: `/professionals` (filters, cards, verified/DEMO badges), `/professionals/[id]` (profile, slots by day, request flow), `/bookings` (status, cancel); `nextAvailableAt` added to the directory API.
