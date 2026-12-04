@@ -8,6 +8,7 @@ import { ADMIN_ROLES, authRoutes } from '@/features/auth';
 import { auditRoutes } from '@/features/audit';
 import { contentRoutes } from '@/features/content';
 import { dashboardRoutes } from '@/features/dashboard';
+import { professionalsRoutes } from '@/features/professionals';
 import { usersRoutes } from '@/features/users';
 
 export const router = createBrowserRouter([
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
         children: [
           ...dashboardRoutes,
           ...contentRoutes,
+          ...professionalsRoutes,
           ...usersRoutes,
           ...auditRoutes,
           { path: '*', Component: NotFoundPage },

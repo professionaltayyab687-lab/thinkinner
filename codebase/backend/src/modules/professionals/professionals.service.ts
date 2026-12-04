@@ -6,6 +6,7 @@ import type { PageRequest } from '../../shared/validation/pagination.js';
 import { recordAudit } from '../audit/index.js';
 import { getUserEmail, grantRole, grantRoleByEmail } from '../users/index.js';
 import {
+  countProfiles,
   getOwnSlot,
   getProfile,
   getVerifiedProfile,
@@ -13,6 +14,7 @@ import {
   insertInvitedProfileAsService,
   insertSlot,
   inviteUserAsService,
+  listCredentialReviews,
   listOpenSlots,
   listProfessionalRefsAsService,
   listOwnSlots,
@@ -24,6 +26,7 @@ import {
 } from './professionals.repository.js';
 import type {
   AdminProfessional,
+  AdminProfessionalDetail,
   InviteInput,
   ProfessionalDetail,
   ProfessionalFilters,
@@ -216,6 +219,21 @@ export async function listAdminProfessionalPage(
   const rows = await listProfiles(ctx.db, filters, { limit: page.limit, after });
   const result = toPage(rows, page.limit, (row) => ({ at: row.createdAt, id: row.id }));
   return { items: await Promise.all(result.items.map(withEmail)), nextCursor: result.nextCursor };
+}
+
+/** Full profile with its verification history. */
+export async function getAdminProfessional(
+  ctx: RequestContext,
+  id: string,
+): Promise<AdminProfessionalDetail> {
+  const profile = await getProfile(ctx.db, id);
+  const reviews = await listCredentialReviews(ctx.db, id);
+  return { ...(await withEmail(profile)), reviews };
+}
+
+/** How many profiles are waiting for a review. */
+export async function countPendingProfessionals(ctx: RequestContext): Promise<number> {
+  return countProfiles(ctx.db, 'pending');
 }
 
 /** Which statuses each action accepts, and where it leads. */

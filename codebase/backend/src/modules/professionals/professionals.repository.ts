@@ -11,6 +11,7 @@ import {
   SESSION_FORMATS,
   SLOT_STATUSES,
   VERIFICATION_STATUSES,
+  type CredentialReview,
   type InviteInput,
   type ProfessionalFilters,
   type ProfessionalProfile,
@@ -348,6 +349,47 @@ export async function insertCredentialReview(
     internal_notes: review.notes,
   });
   if (error) throw toAppError(error);
+}
+
+/** A professional's verification history, newest first (RLS: platform admins only). */
+export async function listCredentialReviews(
+  db: Db,
+  professionalId: string,
+): Promise<CredentialReview[]> {
+  const { data, error } = await db
+    .from('credential_reviews')
+    .select('id, reviewer_id, decision, internal_notes, created_at')
+    .eq('professional_id', professionalId)
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) throw toAppError(error);
+  return z
+    .array(
+      z.object({
+        id: z.string(),
+        reviewer_id: z.string().nullable(),
+        decision: z.enum(VERIFICATION_STATUSES),
+        internal_notes: z.string().nullable(),
+        created_at: z.string(),
+      }),
+    )
+    .parse(data)
+    .map((r) => ({
+      id: r.id,
+      reviewerId: r.reviewer_id,
+      decision: r.decision,
+      notes: r.internal_notes,
+      createdAt: r.created_at,
+    }));
+}
+
+export async function countProfiles(db: Db, status: VerificationStatus): Promise<number> {
+  const { count, error } = await db
+    .from('professional_profiles')
+    .select('user_id', { count: 'exact', head: true })
+    .eq('verification_status', status);
+  if (error) throw toAppError(error);
+  return z.number().int().min(0).parse(count);
 }
 
 // Invites ---------------------------------------------------------------------

@@ -14,6 +14,8 @@ import type {
 } from './professionals.schemas.js';
 import {
   addSlot,
+  countPendingProfessionals,
+  getAdminProfessional,
   getOwnProfile,
   getProfessional,
   inviteProfessional,
@@ -104,6 +106,14 @@ export const adminListProfessionalsHandler: RequestHandler<
   const { limit, cursor, status } = req.query;
   const page = await listAdminProfessionalPage(getRequestContext(req), { status }, { limit, cursor });
   sendList(res, page.items, { nextCursor: page.nextCursor, limit });
+};
+
+export const pendingProfessionalCountHandler: RequestHandler = async (req, res) => {
+  sendData(res, { count: await countPendingProfessionals(getRequestContext(req)) });
+};
+
+export const adminGetProfessionalHandler: RequestHandler<IdParams> = async (req, res) => {
+  sendData(res, await getAdminProfessional(getRequestContext(req), req.params.id));
 };
 
 export const reviewProfessionalHandler: RequestHandler<

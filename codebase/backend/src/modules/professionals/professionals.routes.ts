@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { validate } from '../../shared/middlewares/validate.js';
 import { requireRole } from '../auth/index.js';
 import {
+  adminGetProfessionalHandler,
   adminListProfessionalsHandler,
   createSlotHandler,
   deleteSlotHandler,
@@ -10,6 +11,7 @@ import {
   inviteProfessionalHandler,
   listAvailabilityHandler,
   listProfessionalsHandler,
+  pendingProfessionalCountHandler,
   reviewProfessionalHandler,
   submitOwnProfileHandler,
   updateOwnProfileHandler,
@@ -64,6 +66,13 @@ professionalsAdminRouter.get(
   '/',
   validate({ query: adminListProfessionalsQuerySchema }),
   adminListProfessionalsHandler,
+);
+// Before '/:id', so the literal path is not read as an id.
+professionalsAdminRouter.get('/pending-count', pendingProfessionalCountHandler);
+professionalsAdminRouter.get(
+  '/:id',
+  validate({ params: idParamsSchema }),
+  adminGetProfessionalHandler,
 );
 professionalsAdminRouter.post(
   '/invite',

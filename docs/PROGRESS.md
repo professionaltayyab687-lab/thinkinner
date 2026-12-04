@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M6, Professionals & booking requests (`milestones/M6-professionals.md`)
-**Next task:** T6.4
+**Next task:** T6.5
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -25,7 +25,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T6.1 | Database: professionals, availability, bookings | done |
 | T6.2 | Backend: professionals and verification | done |
 | T6.3 | Backend: booking requests | done |
-| T6.4 | Admin: professionals | pending |
+| T6.4 | Admin: professionals | done |
 | T6.5 | Frontend: directory and booking requests | pending |
 | T6.6 | Frontend: professional portal | pending |
 | T6.7 | Demo professionals seed | pending |
@@ -177,6 +177,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T6.3: `booking_confirmed` is recorded in the consumer's journey (service client, from the professional's route); new migration extends the activity_events checks (`booking_request` ref type). Booking events are not shown in the journey's recent activity yet.
 - T6.3: the professional sees only the consumer's display name and message (no consumer id); the consumer sees the professional's name, title and type even after the profile is no longer verified (both read with the service client on `requireRole` routes).
 - T6.3: `request_booking` errors: `slot_unavailable` (or a lost race) → 409, `professional_not_verified` → 404, `self_booking` → 422. Lists are newest request first with an optional `status` filter.
+- T6.4: the review page needed history, so the backend gained `GET /admin/professionals/:id` (profile plus up to 100 reviews) and `GET /admin/professionals/pending-count` (platform admin only).
+- T6.4: admin routes `/professionals` (status filter in the URL, invite dialog) and `/professionals/:id`; sidebar entry for platform admins with the pending count. Internal notes are optional for all three actions, and each action asks for confirmation. Reviewers show as short user ids. `FormField`/`describedBy` are now exported from the content feature.
 
 ## Follow-ups / tech debt
 
@@ -230,7 +232,8 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T6.1: professionals can't see consumer names on their bookings via RLS (profiles are owner-only); T6.3 needs a narrow read (service client or a definer function).
 - T6.1: a consumer can't see a professional's profile once it is no longer verified (e.g. suspended with an active booking); decide in T6.3.
 - T6.1: pgTAP RLS tests for the professionals migration (at M6 close).
-- T6.2: no `GET /admin/professionals/:id` (with credential review history) yet; add it if T6.4 needs it. Admin emails are fetched per row via the auth admin API.
+- T6.4: tests for the two new admin endpoints and the admin review actions (at M6 close).
+- T6.2: admin emails are fetched per row via the auth admin API.
 - T6.2: specialty/language values are free text; consider fixed lists (or case-insensitive matching) before the directory filters are built in T6.5.
 - T6.2: integration tests for the professionals endpoints (at M6 close).
 - T6.3: integration tests for the booking lifecycle (at M6 close).
@@ -250,6 +253,7 @@ These block later work, not M0.
 - A domain and email provider for auth emails (confirmation, password reset); see D-017
 
 ## Session log (newest first, one line each)
+- 2026-12-04: T6.4 done: admin `features/professionals` (list by status, invite dialog, review page with verify/reject/suspend, notes and history), sidebar entry with pending count; backend detail and pending-count endpoints.
 - 2026-12-03: T6.3 done: `bookings` module (request, my bookings, cancel; professional requests list and confirm/decline/complete via one state machine), booking activity events migration.
 - 2026-12-03: T6.2 done: `professionals` module (public directory and profile, own profile/submit/availability, admin invite/list/verify/reject/suspend with credential reviews and audit).
 - 2026-12-03: T6.1 done: `professionals` migration (profiles, credential_reviews, availability_slots with no-overlap exclusion, booking_requests with active-slot unique index, `request_booking()`, slot sync trigger, RLS, grants); pushed to the dev project, types regenerated.

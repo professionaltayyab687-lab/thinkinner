@@ -69,6 +69,17 @@ export type ProfessionalProfile = Omit<ProfessionalDetail, 'slots'> & {
 
 export type AdminProfessional = ProfessionalProfile & { email: string | null };
 
+/** One verification decision. Admin-only, including the notes. */
+export type CredentialReview = {
+  id: string;
+  reviewerId: string | null;
+  decision: VerificationStatus;
+  notes: string | null;
+  createdAt: string;
+};
+
+export type AdminProfessionalDetail = AdminProfessional & { reviews: CredentialReview[] };
+
 export type Slot = PublicSlot & { status: SlotStatus };
 
 export type ProfessionalFilters = {

@@ -17,7 +17,7 @@ export function SidebarNav({ onNavigate }: SidebarNavProps) {
 
   return (
     <nav aria-label="Main" className="flex flex-col gap-1">
-      {items.map(({ to, label, icon: Icon }) => (
+      {items.map(({ to, label, icon: Icon, Badge }) => (
         <NavLink
           key={to}
           to={to}
@@ -34,6 +34,7 @@ export function SidebarNav({ onNavigate }: SidebarNavProps) {
         >
           <Icon className="size-5 shrink-0" aria-hidden="true" />
           {label}
+          {Badge ? <Badge /> : null}
         </NavLink>
       ))}
     </nav>
