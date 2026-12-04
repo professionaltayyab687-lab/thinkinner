@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M6, Professionals & booking requests (`milestones/M6-professionals.md`)
-**Next task:** T6.6
+**Next task:** T6.7
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -27,7 +27,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T6.3 | Backend: booking requests | done |
 | T6.4 | Admin: professionals | done |
 | T6.5 | Frontend: directory and booking requests | done |
-| T6.6 | Frontend: professional portal | pending |
+| T6.6 | Frontend: professional portal | done |
 | T6.7 | Demo professionals seed | pending |
 | T6.8 | QA: close M6 and Increment 1 | pending |
 
@@ -183,8 +183,17 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T6.5: specialties and languages are fixed lists in `frontend/src/constants/professionals.ts`, used by the filters; T6.6 profile editing and the T6.7 seed must use the same spellings.
 - T6.5: fee filter options are up to PKR 3,000 / 5,000 / 8,000 (the API excludes profiles without a fee); the directory shows up to 100 results.
 - T6.5: booking times are formatted with the browser's time zone (`useUserTimeZone`); the picked slot is not kept in the URL.
+- T6.6: the invite email redirects to the Supabase Site URL (T6.2 sends no `redirectTo`) with the session in the URL fragment; the marketing layout forwards `type=invite` and `otp_expired` fragments to the new `/accept-invite` page, which starts the session and sets the password. The page also accepts a session from `/auth/callback?next=/accept-invite`. The Site URL must be the frontend origin.
+- T6.6: `/professional` redirects to `/professional/requests`; the portal has its own header outside the consumer shell and onboarding gate; the account menu shows "Professional portal" to professionals. One profile form with fixed specialty/language lists; "Save and submit" shows while invited or rejected.
+- T6.6: slots can be added and are listed up to 90 days ahead, weekly repeat 1–12 weeks, one request per slot (refused ones are counted and reported). Cancelling an already confirmed session is not offered (the API allows it).
 
 ## Follow-ups / tech debt
+
+- T6.6: a professional signing in again lands on `/home` (onboarding first if not done) and reaches the portal from the account menu; decide whether professionals should go straight to `/professional`.
+- T6.6: professionals accept no terms or consents when accepting an invite; add if the founder or legal review requires it.
+- T6.6: let professionals cancel a confirmed session in the portal.
+- T6.6: tests for `parseInviteHash`, `buildWeeklySlots`, `slotRangeProblem` and the profile form mapping (at M6 close).
+- T6.6: check the invite flow with a real email (default Supabase email may only deliver to project team members, D-017).
 
 - T5.4: `shell.placeholders.journey` messages and the `journey` `PlaceholderKey` are no longer used; remove them. `useSavePrivateEntry` could also refresh the journey (`privateEntriesCount`).
 - T5.4: next-intl has no `timeZone` configured; dates render in the browser's zone (journey lists are client-only, so no hydration mismatch). Consider setting `Asia/Karachi`.
@@ -261,6 +270,7 @@ These block later work, not M0.
 - A domain and email provider for auth emails (confirmation, password reset); see D-017
 
 ## Session log (newest first, one line each)
+- 2026-12-04: T6.6 done: `/accept-invite`, professional portal (role gate, status banner, profile and submit, availability with weekly repeat, requests confirm/decline/complete).
 - 2026-12-04: T6.5 done: `/professionals` (filters, cards, verified/DEMO badges), `/professionals/[id]` (profile, slots by day, request flow), `/bookings` (status, cancel); `nextAvailableAt` added to the directory API.
 - 2026-12-04: T6.4 done: admin `features/professionals` (list by status, invite dialog, review page with verify/reject/suspend, notes and history), sidebar entry with pending count; backend detail and pending-count endpoints.
 - 2026-12-03: T6.3 done: `bookings` module (request, my bookings, cancel; professional requests list and confirm/decline/complete via one state machine), booking activity events migration.

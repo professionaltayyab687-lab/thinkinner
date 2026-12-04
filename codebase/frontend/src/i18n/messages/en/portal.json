@@ -1,0 +1,119 @@
+{
+  "label": "Professional portal",
+  "backToApp": "Back to the app",
+  "urgentHelp": "Urgent help",
+  "signOut": "Sign out",
+  "nav": {
+    "label": "Professional portal",
+    "requests": "Requests",
+    "availability": "Availability",
+    "profile": "Profile"
+  },
+  "status": {
+    "invited": {
+      "title": "Your profile is not submitted yet",
+      "body": "Complete your profile and submit it for verification."
+    },
+    "pending": {
+      "title": "Waiting for verification",
+      "body": "Our team is reviewing your profile. It is not listed in the directory yet."
+    },
+    "verified": {
+      "title": "Your profile is verified",
+      "body": "It is listed in the directory, where people can request your open times."
+    },
+    "rejected": {
+      "title": "Your profile was not verified",
+      "body": "Update your details and submit it again."
+    },
+    "suspended": {
+      "title": "Your profile is suspended",
+      "body": "It is not listed and you can't confirm new requests. Contact the ThinkInner team."
+    },
+    "goToProfile": "Go to your profile"
+  },
+  "validation": {
+    "nameRequired": "Enter your name.",
+    "tooLong": "This is too long.",
+    "tooMany": "You have chosen too many.",
+    "fee": "Enter a whole number up to 1,000,000, or leave it empty.",
+    "sessionMinutes": "Enter a number of minutes from 15 to 180."
+  },
+  "profile": {
+    "pageTitle": "Your profile",
+    "pageDescription": "What people see in the directory once you are verified.",
+    "displayName": "Name",
+    "title": "Professional title",
+    "titleHint": "For example, your role and main qualification.",
+    "bio": "About you",
+    "bioHint": "Needed before you can submit, with at least one language and a session format.",
+    "approach": "Your approach",
+    "specialties": "Areas of support",
+    "languages": "Languages",
+    "sessionFormats": "Session formats",
+    "gender": "Gender",
+    "genders": { "female": "Female", "male": "Male", "unspecified": "Prefer not to say" },
+    "city": "City",
+    "fee": "Fee per session (PKR)",
+    "feeHint": "Leave empty to show \"Fee on request\".",
+    "sessionMinutes": "Session length (minutes)",
+    "cancellationPolicy": "Cancellation policy",
+    "save": "Save",
+    "saveAndSubmit": "Save and submit for verification",
+    "saved": "Your profile is saved.",
+    "submitted": "Your profile was submitted for verification.",
+    "incomplete": "Add something about you, at least one language and a session format before submitting.",
+    "saveError": "We couldn't complete this. Check your details and try again.",
+    "loadError": "We couldn't load your profile."
+  },
+  "availability": {
+    "pageTitle": "Availability",
+    "pageDescription": "The times people can request. Times are shown in your device's time zone.",
+    "addTitle": "Add times",
+    "date": "Date",
+    "time": "Start time",
+    "duration": "Length",
+    "minutes": "{minutes} minutes",
+    "weeks": "Number of weeks",
+    "hint": "More than one week repeats the time on the same weekday. You can add times up to 90 days ahead.",
+    "add": "Add",
+    "result": "Times added: {added}. {failed, plural, =0 {} other {Not added: {failed}. Check for overlaps with times you already have.}}",
+    "errors": {
+      "dateRequired": "Choose a date.",
+      "timeRequired": "Choose a start time.",
+      "weeks": "Choose from 1 to {max} weeks.",
+      "past": "Choose a time in the future.",
+      "tooFar": "Times can be added up to 90 days ahead."
+    },
+    "upcoming": "Upcoming times",
+    "slotStatus": {
+      "open": "Open",
+      "held": "Requested",
+      "booked": "Booked",
+      "cancelled": "Cancelled"
+    },
+    "remove": {
+      "label": "Remove this time",
+      "title": "Remove this time?",
+      "description": "People will no longer be able to request it.",
+      "confirm": "Remove",
+      "error": "We couldn't remove this time. Please try again."
+    },
+    "empty": {
+      "title": "No upcoming times",
+      "description": "Add times above so people can send you requests."
+    },
+    "loadError": "We couldn't load your times."
+  },
+  "requests": {
+    "pageTitle": "Requests",
+    "pageDescription": "Booking requests sent to you.",
+    "requested": { "title": "Waiting for your answer", "empty": "No requests are waiting." },
+    "confirmed": { "title": "Confirmed sessions", "empty": "No confirmed sessions." },
+    "unnamed": "Name not given",
+    "actions": { "confirm": "Confirm", "decline": "Decline", "complete": "Mark as completed" },
+    "actionName": " request from {name}",
+    "actionError": "We couldn't update this request. It may have changed; check the list and try again.",
+    "loadError": "We couldn't load your requests."
+  }
+}

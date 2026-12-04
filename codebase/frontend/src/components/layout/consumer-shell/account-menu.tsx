@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronDownIcon, CircleUserIcon, LogOutIcon, SettingsIcon } from 'lucide-react';
+import { BriefcaseIcon, ChevronDownIcon, CircleUserIcon, LogOutIcon, SettingsIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
@@ -39,6 +39,14 @@ export function AccountMenu() {
             {t('settings')}
           </Link>
         </DropdownMenuItem>
+        {data?.roles.includes('professional') ? (
+          <DropdownMenuItem asChild>
+            <Link href="/professional">
+              <BriefcaseIcon aria-hidden="true" />
+              {t('portal')}
+            </Link>
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem disabled={isPending} onSelect={signOut}>
           <LogOutIcon aria-hidden="true" />
           {t('signOut')}
