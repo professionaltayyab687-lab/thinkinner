@@ -2,7 +2,7 @@
 
 **Increment:** 1 (core consumer journey)
 **Current milestone:** M6, Professionals & booking requests (`milestones/M6-professionals.md`)
-**Next task:** T6.7
+**Next task:** T6.8
 
 Status values: `pending` · `in progress` · `done` · `blocked`
 
@@ -28,7 +28,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 | T6.4 | Admin: professionals | done |
 | T6.5 | Frontend: directory and booking requests | done |
 | T6.6 | Frontend: professional portal | done |
-| T6.7 | Demo professionals seed | pending |
+| T6.7 | Demo professionals seed | done |
 | T6.8 | QA: close M6 and Increment 1 | pending |
 
 ## In-progress notes
@@ -186,8 +186,11 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T6.6: the invite email redirects to the Supabase Site URL (T6.2 sends no `redirectTo`) with the session in the URL fragment; the marketing layout forwards `type=invite` and `otp_expired` fragments to the new `/accept-invite` page, which starts the session and sets the password. The page also accepts a session from `/auth/callback?next=/accept-invite`. The Site URL must be the frontend origin.
 - T6.6: `/professional` redirects to `/professional/requests`; the portal has its own header outside the consumer shell and onboarding gate; the account menu shows "Professional portal" to professionals. One profile form with fixed specialty/language lists; "Save and submit" shows while invited or rejected.
 - T6.6: slots can be added and are listed up to 90 days ahead, weekly repeat 1–12 weeks, one request per slot (refused ones are counted and reported). Cancelling an already confirmed session is not offered (the API allows it).
+- T6.7: demo professionals are inserted straight into `auth.users` (fixed `d0…` ids, `example.com` emails, no password, so nobody can sign in). Slots cover days 1–14 from the seeding date in Pakistan time; running the seed again adds later days. Not loaded into any database yet.
 
 ## Follow-ups / tech debt
+
+- T6.7: requests to demo professionals can't be confirmed (no sign-in); the M6 demo script and e2e need an invited test professional.
 
 - T6.6: a professional signing in again lands on `/home` (onboarding first if not done) and reaches the portal from the account menu; decide whether professionals should go straight to `/professional`.
 - T6.6: professionals accept no terms or consents when accepting an invite; add if the founder or legal review requires it.
@@ -270,6 +273,7 @@ These block later work, not M0.
 - A domain and email provider for auth emails (confirmation, password reset); see D-017
 
 ## Session log (newest first, one line each)
+- 2026-12-04: T6.7 done: `supabase/seeds/03_demo_professionals.sql` (6 verified DEMO professionals, roles, open slots over 14 days); not loaded yet.
 - 2026-12-04: T6.6 done: `/accept-invite`, professional portal (role gate, status banner, profile and submit, availability with weekly repeat, requests confirm/decline/complete).
 - 2026-12-04: T6.5 done: `/professionals` (filters, cards, verified/DEMO badges), `/professionals/[id]` (profile, slots by day, request flow), `/bookings` (status, cancel); `nextAvailableAt` added to the directory API.
 - 2026-12-04: T6.4 done: admin `features/professionals` (list by status, invite dialog, review page with verify/reject/suspend, notes and history), sidebar entry with pending count; backend detail and pending-count endpoints.
