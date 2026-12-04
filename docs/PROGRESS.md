@@ -186,7 +186,7 @@ Status values: `pending` · `in progress` · `done` · `blocked`
 - T6.6: the invite email redirects to the Supabase Site URL (T6.2 sends no `redirectTo`) with the session in the URL fragment; the marketing layout forwards `type=invite` and `otp_expired` fragments to the new `/accept-invite` page, which starts the session and sets the password. The page also accepts a session from `/auth/callback?next=/accept-invite`. The Site URL must be the frontend origin.
 - T6.6: `/professional` redirects to `/professional/requests`; the portal has its own header outside the consumer shell and onboarding gate; the account menu shows "Professional portal" to professionals. One profile form with fixed specialty/language lists; "Save and submit" shows while invited or rejected.
 - T6.6: slots can be added and are listed up to 90 days ahead, weekly repeat 1–12 weeks, one request per slot (refused ones are counted and reported). Cancelling an already confirmed session is not offered (the API allows it).
-- T6.7: demo professionals are inserted straight into `auth.users` (fixed `d0…` ids, `example.com` emails, no password, so nobody can sign in). Slots cover days 1–14 from the seeding date in Pakistan time; running the seed again adds later days. Not loaded into any database yet.
+- T6.7: demo professionals are inserted straight into `auth.users` (fixed `d0…` ids, `example.com` emails, no password, so nobody can sign in). Slots cover days 1–14 from the seeding date in Pakistan time; running the seed again adds later days. Loaded into the dev project on 2026-12-04 (with approval).
 
 ## Follow-ups / tech debt
 
@@ -273,7 +273,7 @@ These block later work, not M0.
 - A domain and email provider for auth emails (confirmation, password reset); see D-017
 
 ## Session log (newest first, one line each)
-- 2026-12-04: T6.7 done: `supabase/seeds/03_demo_professionals.sql` (6 verified DEMO professionals, roles, open slots over 14 days); not loaded yet.
+- 2026-12-04: T6.7 done: `supabase/seeds/03_demo_professionals.sql` (6 verified DEMO professionals, roles, open slots over 14 days); loaded into the dev project.
 - 2026-12-04: T6.6 done: `/accept-invite`, professional portal (role gate, status banner, profile and submit, availability with weekly repeat, requests confirm/decline/complete).
 - 2026-12-04: T6.5 done: `/professionals` (filters, cards, verified/DEMO badges), `/professionals/[id]` (profile, slots by day, request flow), `/bookings` (status, cancel); `nextAvailableAt` added to the directory API.
 - 2026-12-04: T6.4 done: admin `features/professionals` (list by status, invite dialog, review page with verify/reject/suspend, notes and history), sidebar entry with pending count; backend detail and pending-count endpoints.
