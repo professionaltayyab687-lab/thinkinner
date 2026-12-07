@@ -25,3 +25,11 @@ Thumbs.db
 *.log
 .vscode/*
 !.vscode/extensions.json
+
+# Docs and source material (not for the client repo)
+/docs/
+/founder-questions.md
+/*.pdf
+
+# TypeScript build info
+*.tsbuildinfo
